@@ -152,34 +152,34 @@
   </div>
 
   <!-- Floating Kiosk TV Controls Bar (Visible only in Mode TV) -->
-  <div id="kiosk-toolbar" class="fixed top-3 right-3 z-50 hidden items-center gap-2 bg-ubIndigoDark/95 backdrop-blur-md text-white px-3.5 py-2 rounded-2xl border border-ubGold/50 shadow-2xl">
-    <span class="text-[11px] font-extrabold uppercase tracking-wider text-ubGold px-1.5">TV 16:9</span>
+  <div id="kiosk-toolbar" class="fixed top-2 right-2 z-50 hidden items-center gap-1 bg-ubIndigoDark/85 hover:bg-ubIndigoDark/95 backdrop-blur-md text-white px-2 py-1 rounded-xl border border-ubGold/40 shadow-lg transition">
+    <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1">TV</span>
     <button
       id="autoscroll-toggle-btn"
       type="button"
       onclick="toggleAutoScroll()"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
     >
-      <span id="autoscroll-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-      <span id="autoscroll-label">Auto-Scroll: Off</span>
+      <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+      <span id="autoscroll-label">Scroll: Off</span>
     </button>
     <button
       id="autorotate-toggle-btn"
       type="button"
       onclick="toggleAutoRotateTab()"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer"
+      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer"
     >
-      <span id="autorotate-label">Rotasi Tab: Off</span>
+      <span id="autorotate-label">Rotasi: Off</span>
     </button>
     <button
       type="button"
       onclick="toggleKioskMode(false)"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer"
+      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer"
     >
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
-      <span>Keluar TV</span>
+      <span>Keluar</span>
     </button>
   </div>
 
@@ -1260,7 +1260,7 @@
       stopAutoRotateTab();
       isAutoRotateTab = true;
       const label = document.getElementById('autorotate-label');
-      if (label) label.textContent = 'Rotasi Tab: On';
+      if (label) label.textContent = 'Rotasi: On';
 
       autoRotateInterval = setInterval(() => {
         if (currentView !== 'display' || !isAutoRotateTab) return;
@@ -1276,7 +1276,7 @@
         autoRotateInterval = null;
       }
       const label = document.getElementById('autorotate-label');
-      if (label) label.textContent = 'Rotasi Tab: Off';
+      if (label) label.textContent = 'Rotasi: Off';
     }
 
     function startAutoScroll() {
@@ -1284,8 +1284,8 @@
       isAutoScroll = true;
       const dot = document.getElementById('autoscroll-dot');
       const label = document.getElementById('autoscroll-label');
-      if (dot) dot.className = 'w-2 h-2 rounded-full bg-ubGold animate-ping';
-      if (label) label.textContent = 'Auto-Scroll: On';
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-ubGold animate-ping';
+      if (label) label.textContent = 'Scroll: On';
 
       let lastTimestamp = null;
       let fractionalScroll = 0;
@@ -1362,8 +1362,12 @@
       if (document.scrollingElement) {
         document.scrollingElement.scrollTop = 0;
       }
-      const label = document.getElementById('autorotate-label');
-      if (label) label.textContent = 'Rotasi Tab: Off';
+      const dot = document.getElementById('autoscroll-dot');
+      const label = document.getElementById('autoscroll-label');
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+      if (label) label.textContent = 'Scroll: Off';
+      const rotateLabel = document.getElementById('autorotate-label');
+      if (rotateLabel) rotateLabel.textContent = 'Rotasi: Off';
     }
 
     // =========================================================================
