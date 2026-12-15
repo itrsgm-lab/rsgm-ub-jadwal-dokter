@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal Dokter — RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ubIndigo: '#1B2358',
+            ubRoyal: '#233075',
+            ubIndigoDark: '#12183E',
+            ubCyan: '#0EA5E9',
+            ubCyanDark: '#0284C7',
+            ubGold: '#EAB308',
+            ubAmber: '#F59E0B',
+            ubSurface: '#F4F7FC',
+          },
+          keyframes: {
+            tickerSlide: {
+              '0%': { transform: 'translate3d(0, 0, 0)' },
+              '100%': { transform: 'translate3d(-50%, 0, 0)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+              '50%': { opacity: '0.55', transform: 'scale(1.2)' },
+            }
+          },
+          animation: {
+            tickerSlide: 'tickerSlide 36s linear infinite',
+            pulseGlow: 'pulseGlow 1.8s ease-in-out infinite',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & utility styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(27, 35, 88, 0.06);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(27, 35, 88, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(27, 35, 88, 0.45);
+    }
+
+    /* Pause ticker when hovered */
+    .ticker-wrapper:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes rsgmTickerMarquee {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      width: max-content;
+      will-change: transform;
+      animation: rsgmTickerMarquee 32s linear infinite;
+    }
+
+    /* Subtle UB medical pattern */
+    .ub-pattern {
+      background-image: radial-gradient(rgba(234, 179, 8, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Dedicated viewport-locked display framing so only the schedule body scrolls */
+    #view-display {
+      height: 100dvh;
+      max-height: 100dvh;
+      min-height: 100%;
+      overflow: hidden;
+    }
+
+    body.kiosk-active #view-display {
+      height: 100dvh;
+      max-height: 100dvh;
+      min-height: 100%;
+      overflow: hidden;
+    }
+
+    #display-content-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      scroll-behavior: auto;
+    }
+
+    /* Elegant studio frame & subtle sheen for doctor portraits */
+    .doctor-portrait-frame {
+      background: linear-gradient(155deg, #f8fafc 0%, #e0f2fe 55%, #fef9c3 135%);
+      box-shadow: 0 8px 18px -6px rgba(27, 35, 88, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+
+<body class="bg-ubSurface text-slate-800 antialiased selection:bg-amber-200 selection:text-ubIndigo min-h-screen flex flex-col">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ubIndigoDark/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-display font-bold text-lg text-ubIndigo">Konfirmasi Tindakan</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Kiosk TV Controls Bar (Visible only in Mode TV) -->
+  <div id="kiosk-toolbar" class="fixed top-3 right-3 z-50 hidden items-center gap-2 bg-ubIndigoDark/95 backdrop-blur-md text-white px-3.5 py-2 rounded-2xl border border-ubGold/50 shadow-2xl">
+    <span class="text-[11px] font-extrabold uppercase tracking-wider text-ubGold px-1.5">TV 16:9</span>
+    <button
+      id="autoscroll-toggle-btn"
+      type="button"
+      onclick="toggleAutoScroll()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+    >
+      <span id="autoscroll-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+      <span id="autoscroll-label">Auto-Scroll: Off</span>
+    </button>
+    <button
+      id="autorotate-toggle-btn"
+      type="button"
+      onclick="toggleAutoRotateTab()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer"
+    >
+      <span id="autorotate-label">Rotasi Tab: Off</span>
+    </button>
+    <button
+      type="button"
+      onclick="toggleKioskMode(false)"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+      <span>Keluar TV</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: FRONT OFFICE TV DISPLAY (16:9 LANDSCAPE)                      -->
+  <!-- ===================================================================== -->
+  <main id="view-display" class="kiosk-16-9 flex flex-col">
+    <!-- Compact 16:9 Landscape Header & KPI Row -->
+    <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
+      <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <!-- Title & Address -->
+          <div class="flex items-center gap-4 min-w-0">
+            <img
+              id="rsgm-header-logo"
+              src="https://rsgm.ub.ac.id/wp-content/uploads/2024/07/Neon-Box-Design-1-scaled.png"
+              alt="Logo RSGM UB"
+              onerror="handleHeaderLogoError(this)"
+              class="h-16 sm:h-20 lg:h-22 w-auto max-w-[190px] object-contain shrink-0 drop-shadow-md"
+            />
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400/20 text-sky-200 border border-sky-400/40">
+                  <span class="w-2 h-2 rounded-full bg-ubGold animate-pulseGlow"></span>
+                  RSGM Universitas Brawijaya
+                </span>
+                <span class="text-xs font-medium text-amber-200/95 truncate">
+                  Jl. Veteran No. 16A, Ketawanggede, Lowokwaru, Kota Malang
+                </span>
+              </div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-tight text-white mt-0.5 truncate">
+                Jadwal Pelayanan Dokter RSGM UB
+              </h1>
+            </div>
+          </div>
+
+          <!-- Real-Time WIB Clock + Landscape KPI Strip -->
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+            <!-- KPI Cards (4 compact landscape cards) -->
+            <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Live Clock Box -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
+              <div>
+                <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
+                  Selasa, 15 Desember 2026
+                </div>
+                <div class="flex items-baseline gap-1">
+                  <span id="live-clock" class="font-display font-extrabold text-xl sm:text-2xl lg:text-[26px] tracking-wider text-white tabular-nums">
+                    14:13:00
+                  </span>
+                  <span class="text-xs font-extrabold text-ubGold">WIB</span>
+                </div>
+              </div>
+              <div class="h-9 w-px bg-white/15 hidden sm:block"></div>
+              <div class="text-right sm:text-left">
+                <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Hari Ini</div>
+                <div id="active-day-badge" class="mt-0.5 inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-ubGold text-ubIndigoDark">
+                  Selasa
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Tab Toolbar -->
+    <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
+      <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <!-- Display Mode Switcher -->
+          <div class="inline-flex bg-ubSurface p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+            <button
+              id="tab-today-btn"
+              type="button"
+              onclick="setDisplayTab('today')"
+              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-ubIndigo text-white shadow-xs"
+            >
+              <span class="w-2 h-2 rounded-full bg-ubGold"></span>
+              <span>Pelayanan Hari Ini</span>
+            </button>
+            <button
+              id="tab-weekly-btn"
+              type="button"
+              onclick="setDisplayTab('weekly')"
+              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-ubIndigo"
+            >
+              <svg class="w-4 h-4 text-ubCyanDark shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+              <span>Jadwal Keseluruhan (Senin–Sabtu)</span>
+            </button>
+          </div>
+
+          <!-- Search & Poliklinik Filter -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-2xl lg:justify-end">
+            <div class="relative flex-1 min-w-[210px]">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                id="display-search-input"
+                type="text"
+                oninput="renderDisplayView()"
+                placeholder="Cari nama dokter, spesialisasi, atau ruang..."
+                class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+              />
+            </div>
+
+            <select
+              id="display-poli-filter"
+              onchange="renderDisplayView()"
+              class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+            >
+              <option value="ALL">Semua Poliklinik / Spesialisasi</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 16:9 Landscape Content Container (Independent Scroll Area) -->
+    <section id="display-content-container" class="flex-1 min-h-0 overflow-y-auto max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 space-y-5">
+      <!-- Dynamically rendered by renderDisplayView() -->
+    </section>
+
+    <!-- Patient Announcement Ticker Footer (Always Pinned at Bottom of Display View) -->
+    <footer class="shrink-0 z-20 bg-ubIndigoDark text-white border-t-2 border-ubGold shadow-[0_-6px_20px_rgba(18,24,62,0.22)]">
+      <div class="max-w-[1920px] mx-auto flex items-stretch overflow-hidden">
+        <div class="bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs sm:text-sm px-4 py-2.5 flex items-center gap-2 shrink-0 z-10">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+          </svg>
+          <span>PENGUMUMAN RSGM UB</span>
+        </div>
+        <div class="ticker-wrapper flex-1 overflow-hidden flex items-center py-2.5">
+          <div id="ticker-track" class="ticker-track flex whitespace-nowrap gap-12 text-xs sm:text-sm text-slate-100 font-medium">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: ADMIN PANEL (PENGELOLAAN JADWAL DOKTER RSGM UB)             -->
+  <!-- ===================================================================== -->
+  <main id="view-admin" class="hidden flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Admin Navigation & Mode TV Bar (Inside Admin Page) -->
+    <div class="bg-ubIndigo text-white rounded-2xl px-4 sm:px-6 py-3 mb-6 shadow-md border border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs flex items-center justify-center">
+          UB
+        </span>
+        <div>
+          <div class="text-xs sm:text-sm font-display font-bold leading-tight">Halaman Admin Jadwal — RSGM UB</div>
+          <div class="text-[11px] text-slate-300">Kelola jadwal dokter, pengumuman, dan kendali layar display</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="admin-go-display-btn"
+          type="button"
+          onclick="switchView('display')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark shadow-xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h14.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125z" />
+          </svg>
+          <span>Halaman Jadwal Dokter</span>
+        </button>
+
+        <button
+          id="admin-kiosk-btn"
+          type="button"
+          onclick="toggleKioskMode(true)"
+          title="Aktifkan Mode TV Layar Lebar 16:9 Front Office"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-ubCyan/25 hover:bg-ubCyan/35 text-sky-100 border border-sky-400/40 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          </svg>
+          <span>Mode TV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Header & Actions -->
+    <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-ubIndigo/10 text-ubIndigo border border-ubIndigo/20 mb-2">
+          <span class="w-2 h-2 rounded-full bg-ubGold"></span>
+          Panel Admin • RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang)
+        </div>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ubIndigo">
+          Kelola Jadwal Dokter &amp; Informasi Front Office
+        </h1>
+        <p class="text-sm text-slate-600 mt-0.5">
+          Kelola jadwal dokter gigi umum dan spesialis, unggah foto dokter, perbarui status pelayanan, serta atur pengumuman layar TV.
+        </p>
+      </div>
+
+      <!-- Data Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="exportSchedulesJSON()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-ubIndigo border border-slate-300 shadow-2xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-ubCyanDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Ekspor JSON</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-ubIndigo border border-slate-300 shadow-2xs transition cursor-pointer">
+          <svg class="w-4 h-4 text-ubCyanDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Impor JSON</span>
+          <input id="import-json-input" type="file" accept=".json,application/json" onchange="importSchedulesJSON(event)" class="hidden" />
+        </label>
+
+        <button
+          type="button"
+          onclick="resetToDefaultData()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Reset Data Contoh</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchView('display')"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ubIndigo hover:bg-ubRoyal text-white shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-ubGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Lihat Display Jadwal</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Main Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Schedule Form + Ticker Settings -->
+      <div class="xl:col-span-4 space-y-6">
+        <!-- Schedule Form Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <span id="form-mode-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-ubCyanDark">
+                Tambah Jadwal Baru
+              </span>
+              <h2 id="form-heading" class="font-display font-bold text-lg text-ubIndigo mt-1.5">
+                Form Jadwal Praktik Dokter
+              </h2>
+            </div>
+            <button
+              id="cancel-edit-btn"
+              type="button"
+              onclick="resetForm()"
+              class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 underline cursor-pointer"
+            >
+              Batal Edit
+            </button>
+          </div>
+
+          <form id="schedule-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <input type="hidden" id="edit-schedule-id" value="" />
+            <input type="hidden" id="doctor-photo-data" value="" />
+
+            <!-- Nama & Gelar Dokter -->
+            <div>
+              <label for="doctor-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Nama &amp; Gelar Dokter <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="doctor-name"
+                type="text"
+                required
+                oninput="refreshPhotoPreview()"
+                placeholder="Contoh: drg. Ratna Wulandari, Sp.KG"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+              />
+            </div>
+
+            <!-- Spesialisasi / Poliklinik -->
+            <div>
+              <label for="doctor-poli" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Spesialisasi / Poliklinik <span class="text-rose-500">*</span>
+              </label>
+              <select
+                id="doctor-poli"
+                required
+                onchange="refreshPhotoPreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+              ></select>
+            </div>
+
+            <!-- Hari Praktik & Ruang / Klinik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="doctor-day" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Hari Praktik <span class="text-rose-500">*</span>
+                </label>
+                <select
+                  id="doctor-day"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+                >
+                  <option value="Senin">Senin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Kamis">Kamis</option>
+                  <option value="Jumat">Jumat</option>
+                  <option value="Sabtu">Sabtu</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="doctor-room" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Ruang / Klinik <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="doctor-room"
+                  type="text"
+                  required
+                  placeholder="Contoh: Poli Konservasi Lt. 2 - R.01"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+                />
+              </div>
+            </div>
+
+            <!-- Jam Mulai & Jam Selesai -->
+            <div class="grid grid-cols-2 gap-3.5">
+              <div>
+                <label for="doctor-start" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Jam Mulai (WIB) <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="doctor-start"
+                  type="time"
+                  required
+                  value="08:00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+                />
+              </div>
+              <div>
+                <label for="doctor-end" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Jam Selesai (WIB) <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="doctor-end"
+                  type="time"
+                  required
+                  value="12:00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+                />
+              </div>
+            </div>
+
+            <!-- Status Pelayanan -->
+            <div>
+              <label for="doctor-status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Status Pelayanan <span class="text-rose-500">*</span>
+              </label>
+              <select
+                id="doctor-status"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+              >
+                <option value="Sedang Pelayanan">Sedang Pelayanan</option>
+                <option value="Terjadwal">Terjadwal</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Tunda / Izin">Tunda / Izin</option>
+              </select>
+            </div>
+
+            <!-- Foto Dokter (Upload File, URL Foto, atau Potret Otomatis) -->
+            <div class="bg-ubSurface/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-ubIndigo">Foto Dokter</span>
+                <button
+                  type="button"
+                  onclick="clearCustomPhoto()"
+                  class="text-[11px] font-semibold text-ubCyanDark hover:underline cursor-pointer"
+                >
+                  Pakai Potret Otomatis
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3.5">
+                <div id="admin-photo-preview" class="w-16 h-16 rounded-xl overflow-hidden border-2 border-ubGold/60 bg-white shrink-0 shadow-2xs">
+                  <!-- Rendered via JS -->
+                </div>
+                <div class="flex-1 space-y-2 min-w-0">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-50 text-ubIndigo border border-slate-300 cursor-pointer transition">
+                    <svg class="w-3.5 h-3.5 text-ubCyanDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                    </svg>
+                    <span>Unggah Foto (JPG/PNG)</span>
+                    <input id="doctor-photo-file" type="file" accept="image/*" onchange="handlePhotoFileUpload(event)" class="hidden" />
+                  </label>
+                  <input
+                    id="doctor-photo-url"
+                    type="url"
+                    oninput="handlePhotoUrlInput()"
+                    placeholder="Atau tempel URL foto dokter..."
+                    class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-ubCyan"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Catatan -->
+            <div>
+              <label for="doctor-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Catatan Layanan (Opsional)
+              </label>
+              <input
+                id="doctor-notes"
+                type="text"
+                placeholder="Contoh: Kuota 15 pasien / Konsultasi & tindakan"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+              />
+            </div>
+
+            <button
+              id="submit-schedule-btn"
+              type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-ubIndigo hover:bg-ubRoyal text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-ubGold" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span id="submit-btn-text">Simpan Jadwal Dokter</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Ticker Announcement Editor Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-ubIndigo">Pengumuman Ticker Front Office</h3>
+              <p class="text-xs text-slate-500">Teks berjalan di bagian bawah layar display pasien.</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">TV Footer</span>
+          </div>
+          <div class="space-y-3">
+            <textarea
+              id="ticker-editor-textarea"
+              rows="3"
+              placeholder="Masukkan pesan pengumuman, pisahkan dengan baris baru..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan"
+            ></textarea>
+            <button
+              type="button"
+              onclick="saveTickerAnnouncements()"
+              class="w-full py-2.5 px-4 rounded-xl bg-ubCyanDark hover:bg-ubCyan text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Perbarui Teks Pengumuman
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Admin Schedule Table -->
+      <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="font-display font-bold text-lg text-ubIndigo">
+              Daftar Jadwal Dokter RSGM UB (<span id="admin-total-count">0</span>)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Klik badge status untuk mengubah status secara instan, atau gunakan tombol edit, duplikasi, dan hapus.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="admin-search-input"
+              type="text"
+              oninput="renderAdminTable()"
+              placeholder="Cari dokter / ruang..."
+              class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan"
+            />
+            <select
+              id="admin-day-filter"
+              onchange="renderAdminTable()"
+              class="px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:outline-none focus:ring-2 focus:ring-ubCyan cursor-pointer"
+            >
+              <option value="ALL">Semua Hari</option>
+              <option value="Senin">Senin</option>
+              <option value="Selasa">Selasa</option>
+              <option value="Rabu">Rabu</option>
+              <option value="Kamis">Kamis</option>
+              <option value="Jumat">Jumat</option>
+              <option value="Sabtu">Sabtu</option>
+            </select>
+            <select
+              id="admin-poli-filter"
+              onchange="renderAdminTable()"
+              class="px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:outline-none focus:ring-2 focus:ring-ubCyan cursor-pointer"
+            >
+              <option value="ALL">Semua Spesialisasi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ubSurface border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Dokter &amp; Spesialisasi</th>
+                <th class="py-3.5 px-4">Hari &amp; Jam</th>
+                <th class="py-3.5 px-4">Ruang / Klinik</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="admin-empty-state" class="hidden py-14 px-6 text-center">
+          <p class="font-display font-bold text-ubIndigo">Tidak ada jadwal dokter yang cocok</p>
+          <p class="text-xs text-slate-500 mt-1">Ubah filter pencarian atau tambahkan jadwal baru pada form di sebelah kiri.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DEFAULT DATA FOR RSGM UB (JL. VETERAN NO. 16A, MALANG)
+    // =========================================================================
+    const STORAGE_KEY = 'rsgm_ub_schedules_v2';
+    const TICKER_STORAGE_KEY = 'rsgm_ub_ticker_v2';
+
+    const SPECIALTIES_LIST = [
+      'Gigi Umum & Preventif',
+      'Konservasi Gigi',
+      'Ortodonsia',
+      'Bedah Mulut & Maksilofasial',
+      'Periodonsia',
+      'Prostodonsia',
+      'Kedokteran Gigi Anak',
+      'Penyakit Mulut',
+      'Radiologi Kedokteran Gigi'
+    ];
+
+    const DAYS_ORDER = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    const DEFAULT_TICKER_MESSAGES = [
+      'Selamat datang di RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang). Layanan Sen–Sab sesuai jadwal praktik dokter.',
+      'Mohon mengambil nomor antrean di loket pendaftaran front office dan hadir 15–20 menit sebelum sesi praktik dimulai.',
+      'Perubahan jadwal, penundaan, atau izin dokter dapat diperbarui sewaktu-waktu; silakan konfirmasi kepada petugas front office RSGM UB.'
+    ];
+
+    const DEFAULT_SCHEDULES = [
+      {
+        id: 'ub-sch-1',
+        doctorName: 'drg. Ratna Wulandari, Sp.KG',
+        poliklinik: 'Konservasi Gigi',
+        room: 'Klinik Konservasi Lt. 2 - R.01',
+        day: 'Selasa',
+        startTime: '13:00',
+        endTime: '16:30',
+        status: 'Sedang Pelayanan',
+        photoUrl: '',
+        notes: 'Perawatan saluran akar & restorasi estetik'
+      },
+      {
+        id: 'ub-sch-2',
+        doctorName: 'drg. Hendra Wijaya, Sp.Ort',
+        poliklinik: 'Ortodonsia',
+        room: 'Klinik Ortodonsia Lt. 2 - R.03',
+        day: 'Selasa',
+        startTime: '09:00',
+        endTime: '14:00',
+        status: 'Sedang Pelayanan',
+        photoUrl: '',
+        notes: 'Kontrol ortodonti & konsultasi susunan gigi'
+      },
+      {
+        id: 'ub-sch-3',
+        doctorName: 'drg. Bambang Suryono, Sp.BMM',
+        poliklinik: 'Bedah Mulut & Maksilofasial',
+        room: 'Klinik Bedah Mulut Lt. 1 - R.02',
+        day: 'Selasa',
+        startTime: '13:00',
+        endTime: '17:00',
+        status: 'Sedang Pelayanan',
+        photoUrl: '',
+        notes: 'Odontektomi & bedah minor rongga mulut'
+      },
+      {
+        id: 'ub-sch-4',
+        doctorName: 'drg. Nabila Rahmawati',
+        poliklinik: 'Gigi Umum & Preventif',
+        room: 'Poli Gigi Umum Lt. 1 - R.04',
+        day: 'Selasa',
+        startTime: '08:00',
+        endTime: '16:00',
+        status: 'Sedang Pelayanan',
+        photoUrl: '',
+        notes: 'Pemeriksaan rutin, scaling & penambalan'
+      },
+      {
+        id: 'ub-sch-5',
+        doctorName: 'drg. Farhan Ramadhan, Sp.Pros',
+        poliklinik: 'Prostodonsia',
+        room: 'Klinik Prostodonsia Lt. 3 - R.01',
+        day: 'Selasa',
+        startTime: '14:30',
+        endTime: '17:30',
+        status: 'Terjadwal',
+        photoUrl: '',
+        notes: 'Gigi tiruan cekat/lepasan & rehabilitasi'
+      },
+      {
+        id: 'ub-sch-6',
+        doctorName: 'drg. Ayu Kartikasari, Sp.Perio',
+        poliklinik: 'Periodonsia',
+        room: 'Klinik Periodonsia Lt. 2 - R.04',
+        day: 'Selasa',
+        startTime: '08:00',
+        endTime: '12:00',
+        status: 'Selesai',
+        photoUrl: '',
+        notes: 'Sesi pelayanan pagi telah selesai'
+      },
+      {
+        id: 'ub-sch-7',
+        doctorName: 'drg. Nadia Kusuma, Sp.KGA',
+        poliklinik: 'Kedokteran Gigi Anak',
+        room: 'Klinik Pedodonsia Lt. 1 - R.05',
+        day: 'Selasa',
+        startTime: '09:00',
+        endTime: '13:00',
+        status: 'Tunda / Izin',
+        photoUrl: '',
+        notes: 'Izin tugas akademik/seminar profesi'
+      },
+      {
+        id: 'ub-sch-8',
+        doctorName: 'drg. Citra Maharani, Sp.PM',
+        poliklinik: 'Penyakit Mulut',
+        room: 'Klinik Penyakit Mulut Lt. 2 - R.06',
+        day: 'Senin',
+        startTime: '08:30',
+        endTime: '12:30',
+        status: 'Terjadwal',
+        photoUrl: '',
+        notes: 'Evaluasi mukosa mulut & lesi jaringan lunak'
+      },
+      {
+        id: 'ub-sch-9',
+        doctorName: 'drg. Dimas Pratama, Sp.RKG',
+        poliklinik: 'Radiologi Kedokteran Gigi',
+        room: 'Unit Radiologi Dental Lt. 1 - R.01',
+        day: 'Rabu',
+        startTime: '08:00',
+        endTime: '15:00',
+        status: 'Terjadwal',
+        photoUrl: '',
+        notes: 'Radiografi panoramik, sefalometri & periapikal'
+      },
+      {
+        id: 'ub-sch-10',
+        doctorName: 'drg. Lukman Hakim, Sp.KG',
+        poliklinik: 'Konservasi Gigi',
+        room: 'Klinik Konservasi Lt. 2 - R.02',
+        day: 'Kamis',
+        startTime: '09:00',
+        endTime: '13:30',
+        status: 'Terjadwal',
+        photoUrl: '',
+        notes: 'Endodonsia & restorasi gigi anterior/posterior'
+      },
+      {
+        id: 'ub-sch-11',
+        doctorName: 'drg. Sofia Anggraini, Sp.Ort',
+        poliklinik: 'Ortodonsia',
+        room: 'Klinik Ortodonsia Lt. 2 - R.03',
+        day: 'Jumat',
+        startTime: '09:00',
+        endTime: '13:00',
+        status: 'Terjadwal',
+        photoUrl: '',
+        notes: 'Konsultasi perawatan ortodonti & evaluasi'
+      },
+      {
+        id: 'ub-sch-12',
+        doctorName: 'drg. Arif Rahman, Sp.BM',
+        poliklinik: 'Bedah Mulut & Maksilofasial',
+        room: 'Klinik Bedah Mulut Lt. 1 - R.01',
+        day: 'Sabtu',
+        startTime: '08:30',
+        endTime: '12:00',
+        status: 'Terjadwal',
+        photoUrl: '',
+        notes: 'Layanan bedah mulut & pencabutan gigi'
+      }
+    ];
+
+    // App State
+    let schedules = [];
+    let tickerMessages = [...DEFAULT_TICKER_MESSAGES];
+    let currentView = 'display'; // 'display' | 'admin'
+    let currentDisplayTab = 'today'; // 'today' | 'weekly'
+    let isKioskMode = false;
+    let isAutoScroll = false;
+    let isAutoRotateTab = false;
+    let autoScrollInterval = null;
+    let autoRotateInterval = null;
+    let autoScrollResetTimer = null;
+
+    // =========================================================================
+    // 2. DOCTOR PORTRAIT GENERATOR (UNIQUE SVG PORTRAIT + IMAGE + INITIALS)
+    // =========================================================================
+    function getDoctorInitials(name = '') {
+      const cleaned = name
+        .replace(/^(drg\.|dr\.|prof\.|sp\.\w+)/gi, '')
+        .replace(/,/g, ' ')
+        .trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'DRG';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function hashString(str = '') {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function generateDoctorPortraitDataUrl(doctorName = '', poliklinik = '') {
+      const seed = hashString(`${doctorName}|${poliklinik}`);
+      const skinTones = ['#F5CBA7', '#E5B892', '#D49E75', '#F1C29B'];
+      const hairTones = ['#1E1B2E', '#2C221E', '#3D2B1F', '#4A3728'];
+      const coatAccents = ['#1B2358', '#0284C7', '#233075', '#0E7490'];
+      const bgGradients = [
+        ['#E0F2FE', '#DBEAFE'],
+        ['#EEF2FF', '#E0F2FE'],
+        ['#FEF9C3', '#E0F2FE'],
+        ['#E0E7FF', '#F0F9FF']
+      ];
+
+      const skin = skinTones[seed % skinTones.length];
+      const hair = hairTones[(seed >> 3) % hairTones.length];
+      const accent = coatAccents[(seed >> 5) % coatAccents.length];
+      const [bgA, bgB] = bgGradients[(seed >> 7) % bgGradients.length];
+      const isFemaleStyle = /\b(ratna|ayu|nadia|citra|sofia|nabila|putri|dewi|sri|indah|maya|fitri)\b/i.test(
+        doctorName
+      );
+
+      const hairSvg = isFemaleStyle
+        ? `<path d="M34 46 C34 24, 66 24, 66 46 C68 58, 65 66, 62 68 L38 68 C35 66, 32 58, 34 46 Z" fill="${hair}"/>`
+        : `<path d="M35 44 C35 25, 65 25, 65 44 C65 37, 35 37, 35 44 Z" fill="${hair}"/>`;
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bgA}"/>
+            <stop offset="100%" stop-color="${bgB}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="18" fill="url(#bg)"/>
+        <circle cx="82" cy="18" r="14" fill="#EAB308" fill-opacity="0.22"/>
+        ${hairSvg}
+        <!-- Doctor Coat & Shirt -->
+        <path d="M18 100 C20 77, 34 69, 50 69 C66 69, 80 77, 82 100 Z" fill="#FFFFFF"/>
+        <path d="M41 69 L50 86 L59 69" fill="none" stroke="${accent}" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M22 100 C24 83, 33 75, 42 72 L45 100 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <path d="M78 100 C76 83, 67 75, 58 72 L55 100 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <!-- Stethoscope / Dental Badge Accent -->
+        <circle cx="64" cy="84" r="3.5" fill="#EAB308"/>
+        <!-- Neck & Head -->
+        <rect x="44" y="58" width="12" height="13" rx="5" fill="${skin}"/>
+        <ellipse cx="50" cy="46" rx="14.5" ry="16.5" fill="${skin}"/>
+        <!-- Eyes & Smile -->
+        <circle cx="44.5" cy="45" r="1.8" fill="#1E293B"/>
+        <circle cx="55.5" cy="45" r="1.8" fill="#1E293B"/>
+        <path d="M46.5 53 Q50 56.5 53.5 53" fill="none" stroke="#9A5B47" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`;
+
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function renderDoctorAvatarHtml(doc, sizeClasses = 'w-16 h-16', variant = 'card') {
+      const initials = getDoctorInitials(doc.doctorName);
+      const customUrl = (doc.photoUrl || '').trim();
+      const portraitSrc = customUrl || generateDoctorPortraitDataUrl(doc.doctorName, doc.poliklinik);
+      const fallbackSrc = generateDoctorPortraitDataUrl(doc.doctorName, doc.poliklinik);
+
+      const ringStyle =
+        variant === 'card'
+          ? 'ring-2 ring-ubGold/75 ring-offset-2 ring-offset-white border border-sky-200/90'
+          : 'ring-1 ring-ubGold/60 border border-sky-200/80';
+
+      return `
+        <div class="doctor-portrait-frame relative ${sizeClasses} rounded-2xl overflow-hidden ${ringStyle} shrink-0 flex items-center justify-center group">
+          <img
+            src="${escapeHtml(portraitSrc)}"
+            alt="Foto ${escapeHtml(doc.doctorName)}"
+            data-fallback="${escapeHtml(fallbackSrc)}"
+            data-initials="${escapeHtml(initials)}"
+            onerror="handleAvatarError(this)"
+            class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          ${
+            variant === 'card'
+              ? `<span class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-ubIndigo/25 to-transparent"></span>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function handleAvatarError(imgEl) {
+      if (!imgEl) return;
+      const fallback = imgEl.getAttribute('data-fallback');
+      if (fallback && imgEl.src !== fallback) {
+        imgEl.src = fallback;
+        return;
+      }
+      const initials = imgEl.getAttribute('data-initials') || 'DRG';
+      const parent = imgEl.parentElement;
+      if (parent) {
+        parent.innerHTML = `<span class="font-display font-extrabold text-sm text-ubIndigo">${escapeHtml(initials)}</span>`;
+      }
+    }
+
+    function handleHeaderLogoError(imgEl) {
+      if (!imgEl) return;
+      const parent = imgEl.parentElement;
+      if (parent) {
+        parent.innerHTML = `<span class="font-display font-extrabold text-xl text-ubIndigo">UB</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 3. STORAGE & INITIALIZATION
+    // =========================================================================
+    function loadSchedules() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          schedules = [...DEFAULT_SCHEDULES];
+          saveSchedules();
+        } else {
+          const parsed = JSON.parse(raw);
+          schedules = Array.isArray(parsed) ? parsed : [...DEFAULT_SCHEDULES];
+        }
+      } catch (err) {
+        console.error('Gagal memuat jadwal:', err);
+        schedules = [...DEFAULT_SCHEDULES];
+        showToast('Data awal dimuat karena penyimpanan lokal tidak dapat dibaca.', 'warning');
+      }
+
+      try {
+        const rawTicker = localStorage.getItem(TICKER_STORAGE_KEY);
+        if (rawTicker) {
+          const parsedTicker = JSON.parse(rawTicker);
+          if (Array.isArray(parsedTicker) && parsedTicker.length > 0) {
+            tickerMessages = parsedTicker;
+          }
+        }
+      } catch (err) {
+        console.error('Gagal memuat pengumuman ticker:', err);
+      }
+      renderTicker();
+      syncTickerEditor();
+    }
+
+    function saveSchedules() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules));
+      } catch (err) {
+        console.error('Gagal menyimpan jadwal:', err);
+        showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+      }
+    }
+
+    function saveTickerAnnouncements() {
+      const textarea = document.getElementById('ticker-editor-textarea');
+      const lines = (textarea?.value || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('Masukkan minimal satu baris pengumuman.', 'warning');
+        return;
+      }
+
+      tickerMessages = lines;
+      try {
+        localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+      } catch (err) {
+        console.error('Gagal menyimpan ticker:', err);
+      }
+      renderTicker();
+      showToast('Teks pengumuman ticker Front Office diperbarui.', 'success');
+    }
+
+    function syncTickerEditor() {
+      const textarea = document.getElementById('ticker-editor-textarea');
+      if (textarea) {
+        textarea.value = tickerMessages.join('\n');
+      }
+    }
+
+    function renderTicker() {
+      const track = document.getElementById('ticker-track');
+      if (!track) return;
+      const singleSetHtml = tickerMessages
+        .map((msg) => `<span class="inline-flex items-center pr-12">• ${escapeHtml(msg)}</span>`)
+        .join('');
+      track.innerHTML = `<div class="inline-flex items-center shrink-0">${singleSetHtml}</div><div class="inline-flex items-center shrink-0" aria-hidden="true">${singleSetHtml}</div>`;
+    }
+
+    function populateSpecialtyDropdowns() {
+      const displayPoli = document.getElementById('display-poli-filter');
+      const adminPoli = document.getElementById('admin-poli-filter');
+      const formPoli = document.getElementById('doctor-poli');
+
+      const optionsHtml = SPECIALTIES_LIST.map(
+        (sp) => `<option value="${escapeHtml(sp)}">${escapeHtml(sp)}</option>`
+      ).join('');
+
+      displayPoli.innerHTML = `<option value="ALL">Semua Poliklinik / Spesialisasi</option>${optionsHtml}`;
+      adminPoli.innerHTML = `<option value="ALL">Semua Spesialisasi</option>${optionsHtml}`;
+      formPoli.innerHTML = optionsHtml;
+    }
+
+    // =========================================================================
+    // 4. CLOCK & DATE HELPERS
+    // =========================================================================
+    function getIndonesianDayName(dateObj = new Date()) {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      return days[dateObj.getDay()];
+    }
+
+    function formatIndonesianDate(dateObj = new Date()) {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      const clockEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-day-date');
+      const badgeEl = document.getElementById('active-day-badge');
+
+      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+      if (dateEl) dateEl.textContent = formatIndonesianDate(now);
+      if (badgeEl) badgeEl.textContent = getIndonesianDayName(now);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, TABS & TV KIOSK CONTROLS
+    // =========================================================================
+    function switchView(viewName) {
+      currentView = viewName === 'admin' ? 'admin' : 'display';
+      const displayView = document.getElementById('view-display');
+      const adminView = document.getElementById('view-admin');
+
+      if (currentView === 'display') {
+        displayView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        if (window.location.hash === '#admin') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        renderDisplayView();
+      } else {
+        toggleKioskMode(false);
+        displayView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        if (window.location.hash !== '#admin') {
+          history.replaceState(null, '', window.location.pathname + window.location.search + '#admin');
+        }
+        renderAdminTable();
+        refreshPhotoPreview();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDisplayTab(tabName) {
+      currentDisplayTab = tabName;
+      const todayBtn = document.getElementById('tab-today-btn');
+      const weeklyBtn = document.getElementById('tab-weekly-btn');
+
+      if (tabName === 'today') {
+        todayBtn.className =
+          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-ubIndigo text-white shadow-xs';
+        weeklyBtn.className =
+          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-ubIndigo';
+      } else {
+        weeklyBtn.className =
+          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-ubIndigo text-white shadow-xs';
+        todayBtn.className =
+          'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-ubIndigo';
+      }
+      renderDisplayView();
+    }
+
+    function toggleKioskMode(enable, silent = false) {
+      isKioskMode = Boolean(enable);
+      const kioskToolbar = document.getElementById('kiosk-toolbar');
+
+      if (isKioskMode) {
+        if (currentView !== 'display') switchView('display');
+        document.body.classList.add('kiosk-active');
+        kioskToolbar.classList.remove('hidden');
+        kioskToolbar.classList.add('flex');
+        if (!silent && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        if (!silent) {
+          showToast('Mode TV Front Office 16:9 aktif.', 'info');
+        }
+      } else {
+        document.body.classList.remove('kiosk-active');
+        kioskToolbar.classList.add('hidden');
+        kioskToolbar.classList.remove('flex');
+        stopAutoScroll();
+        stopAutoRotateTab();
+        if (!silent && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    function toggleAutoScroll() {
+      if (isAutoScroll) stopAutoScroll();
+      else startAutoScroll();
+    }
+
+    // Mengaktifkan atau menghentikan rotasi otomatis antara tab "Pelayanan Hari Ini" dan "Jadwal Keseluruhan"
+    function toggleAutoRotateTab() {
+      if (isAutoRotateTab) {
+        stopAutoRotateTab();
+        showToast('Rotasi tab otomatis dimatikan.', 'info');
+      } else {
+        startAutoRotateTab();
+        showToast('Rotasi tab otomatis aktif (tiap 25 detik).', 'info');
+      }
+    }
+
+    function startAutoRotateTab() {
+      stopAutoRotateTab();
+      isAutoRotateTab = true;
+      const label = document.getElementById('autorotate-label');
+      if (label) label.textContent = 'Rotasi Tab: On';
+
+      autoRotateInterval = setInterval(() => {
+        if (currentView !== 'display' || !isAutoRotateTab) return;
+        const nextTab = currentDisplayTab === 'today' ? 'weekly' : 'today';
+        setDisplayTab(nextTab);
+      }, 25000);
+    }
+
+    function stopAutoRotateTab() {
+      isAutoRotateTab = false;
+      if (autoRotateInterval) {
+        clearInterval(autoRotateInterval);
+        autoRotateInterval = null;
+      }
+      const label = document.getElementById('autorotate-label');
+      if (label) label.textContent = 'Rotasi Tab: Off';
+    }
+
+    function startAutoScroll() {
+      stopAutoScroll();
+      isAutoScroll = true;
+      const dot = document.getElementById('autoscroll-dot');
+      const label = document.getElementById('autoscroll-label');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-ubGold animate-ping';
+      if (label) label.textContent = 'Auto-Scroll: On';
+
+      let lastTimestamp = null;
+      let fractionalScroll = 0;
+      let isResettingTop = false;
+      const pixelsPerSecond = 24;
+
+      const stepScroll = (timestamp) => {
+        if (!isAutoScroll) return;
+
+        if (lastTimestamp === null) {
+          lastTimestamp = timestamp;
+        }
+        const deltaSeconds = Math.min(Math.max((timestamp - lastTimestamp) / 1000, 0), 0.1);
+        lastTimestamp = timestamp;
+
+        const scrollContainer = document.getElementById('display-content-container');
+        if (scrollContainer && !isResettingTop) {
+          const canInnerScroll = scrollContainer.scrollHeight > scrollContainer.clientHeight + 2;
+          const docMaxScroll = Math.max(
+            0,
+            Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight
+          );
+          const targetEl = canInnerScroll ? scrollContainer : document.scrollingElement || document.documentElement;
+          const maxScroll = canInnerScroll
+            ? Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight)
+            : docMaxScroll;
+
+          if (targetEl && maxScroll > 2) {
+            if (targetEl.scrollTop >= maxScroll - 1) {
+              isResettingTop = true;
+              fractionalScroll = 0;
+              autoScrollResetTimer = setTimeout(() => {
+                if (!isAutoScroll || !targetEl) return;
+                targetEl.scrollTo({ top: 0, behavior: 'smooth' });
+                autoScrollResetTimer = setTimeout(() => {
+                  targetEl.scrollTop = 0;
+                  lastTimestamp = performance.now();
+                  fractionalScroll = 0;
+                  isResettingTop = false;
+                }, 750);
+              }, 1100);
+            } else {
+              fractionalScroll += pixelsPerSecond * deltaSeconds;
+              if (fractionalScroll >= 1) {
+                const wholePx = Math.floor(fractionalScroll);
+                fractionalScroll -= wholePx;
+                const nextTop = Math.min(maxScroll, targetEl.scrollTop + wholePx);
+                targetEl.scrollTop = nextTop;
+              }
+            }
+          }
+        }
+
+        autoScrollInterval = requestAnimationFrame(stepScroll);
+      };
+
+      autoScrollInterval = requestAnimationFrame(stepScroll);
+    }
+
+    function stopAutoScroll() {
+      isAutoScroll = false;
+      if (autoScrollResetTimer) {
+        clearTimeout(autoScrollResetTimer);
+        autoScrollResetTimer = null;
+      }
+      if (autoScrollInterval) {
+        cancelAnimationFrame(autoScrollInterval);
+        autoScrollInterval = null;
+      }
+      const scrollContainer = document.getElementById('display-content-container');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = 0;
+      }
+      if (document.scrollingElement) {
+        document.scrollingElement.scrollTop = 0;
+      }
+      const label = document.getElementById('autorotate-label');
+      if (label) label.textContent = 'Rotasi Tab: Off';
+    }
+
+    // =========================================================================
+    // 6. FRONT OFFICE 16:9 DISPLAY RENDERING
+    // =========================================================================
+    function getStatusBadgeHtml(status, large = false) {
+      const sizeClass = large ? 'px-2.5 py-1 text-xs' : 'px-2.5 py-0.5 text-[11px]';
+      switch (status) {
+        case 'Sedang Pelayanan':
+          return `
+            <span class="inline-flex items-center gap-1.5 rounded-full font-bold bg-sky-100 text-ubCyanDark border border-sky-300 ${sizeClass}">
+              <span class="w-2 h-2 rounded-full bg-ubCyan animate-pulseGlow"></span>
+              Sedang Pelayanan
+            </span>`;
+        case 'Terjadwal':
+          return `
+            <span class="inline-flex items-center gap-1.5 rounded-full font-bold bg-indigo-50 text-ubRoyal border border-indigo-200 ${sizeClass}">
+              <span class="w-2 h-2 rounded-full bg-ubRoyal"></span>
+              Terjadwal
+            </span>`;
+        case 'Tunda / Izin':
+          return `
+            <span class="inline-flex items-center gap-1.5 rounded-full font-bold bg-amber-100 text-amber-900 border border-amber-300 ${sizeClass}">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Tunda / Izin
+            </span>`;
+        case 'Selesai':
+        default:
+          return `
+            <span class="inline-flex items-center gap-1.5 rounded-full font-bold bg-slate-200 text-slate-700 border border-slate-300 ${sizeClass}">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+              Selesai
+            </span>`;
+      }
+    }
+
+    function renderDisplayView() {
+      const todayName = getIndonesianDayName(new Date());
+      const searchQuery = (document.getElementById('display-search-input')?.value || '').trim().toLowerCase();
+      const poliFilter = document.getElementById('display-poli-filter')?.value || 'ALL';
+
+      const uniqueScheduledDoctors = new Set(schedules.map((s) => s.doctorName.trim().toLowerCase())).size;
+      const servingNowCount = schedules.filter(
+        (s) => s.day === todayName && s.status === 'Sedang Pelayanan'
+      ).length;
+      const todayTotalCount = schedules.filter((s) => s.day === todayName).length;
+      const finishedOrDelayedCount = schedules.filter(
+        (s) => s.day === todayName && (s.status === 'Selesai' || s.status === 'Tunda / Izin')
+      ).length;
+
+      // Update 4 Landscape KPI Cards
+      const kpiStrip = document.getElementById('display-kpi-strip');
+      kpiStrip.innerHTML = `
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-ubGold/20 text-ubGold flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+            ${uniqueScheduledDoctors}
+          </div>
+          <div class="leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Total Dokter</div>
+            <div class="text-xs font-semibold text-white">Terjadwal</div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md border border-sky-400/35 rounded-xl px-3.5 py-2 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-ubCyan/25 text-sky-200 flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+            ${servingNowCount}
+          </div>
+          <div class="leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Sedang</div>
+            <div class="text-xs font-semibold text-white">Pelayanan</div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-white/15 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+            ${todayTotalCount}
+          </div>
+          <div class="leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Praktik</div>
+            <div class="text-xs font-semibold text-white">Hari Ini</div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-200 flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+            ${finishedOrDelayedCount}
+          </div>
+          <div class="leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Selesai /</div>
+            <div class="text-xs font-semibold text-white">Tunda</div>
+          </div>
+        </div>
+      `;
+
+      const container = document.getElementById('display-content-container');
+      const matchesFilter = (item) => {
+        const matchPoli = poliFilter === 'ALL' || item.poliklinik === poliFilter;
+        const matchSearch =
+          !searchQuery ||
+          item.doctorName.toLowerCase().includes(searchQuery) ||
+          item.poliklinik.toLowerCase().includes(searchQuery) ||
+          item.room.toLowerCase().includes(searchQuery);
+        return matchPoli && matchSearch;
+      };
+
+      if (currentDisplayTab === 'today') {
+        const todayItems = schedules
+          .filter((s) => s.day === todayName && matchesFilter(s))
+          .sort((a, b) => {
+            if (a.status === 'Sedang Pelayanan' && b.status !== 'Sedang Pelayanan') return -1;
+            if (a.status !== 'Sedang Pelayanan' && b.status === 'Sedang Pelayanan') return 1;
+            return a.startTime.localeCompare(b.startTime);
+          });
+
+        const aktifMelayani = todayItems.filter((s) => s.status === 'Sedang Pelayanan');
+        const jadwalLain = todayItems.filter((s) => s.status !== 'Sedang Pelayanan');
+
+        let html = '';
+
+        // Section 1: Sedang Pelayanan (Landscape 4-Column Wide Grid for 16:9)
+        html += `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-ubCyan animate-pulseGlow"></span>
+                <h2 class="font-display font-extrabold text-lg sm:text-xl lg:text-2xl text-ubIndigo">
+                  Sedang Pelayanan Hari Ini (${todayName})
+                </h2>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-ubCyanDark bg-sky-100 border border-sky-200 px-3 py-1 rounded-full">
+                ${aktifMelayani.length} Dokter Aktif
+              </span>
+            </div>
+        `;
+
+        if (aktifMelayani.length === 0) {
+          html += `
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+              <p class="font-display font-bold text-ubIndigo text-sm sm:text-base">Tidak ada dokter berstatus "Sedang Pelayanan" untuk filter saat ini.</p>
+              <p class="text-xs text-slate-500 mt-1">Lihat daftar jadwal hari ini pada bagian bawah atau ubah filter spesialisasi.</p>
+            </div>
+          `;
+        } else {
+          html += `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5 lg:gap-4">`;
+          aktifMelayani.forEach((doc) => {
+            html += renderLandscapeDoctorCard(doc, true);
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+
+        // Section 2: Jadwal Lainnya Hari Ini
+        html += `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display font-extrabold text-base sm:text-lg lg:text-xl text-ubIndigo">
+                Jadwal Sesi Lainnya Hari Ini (${todayName})
+              </h2>
+              <span class="text-xs sm:text-sm font-semibold text-ubIndigo bg-white border border-slate-200 px-3 py-1 rounded-full">
+                ${jadwalLain.length} Jadwal
+              </span>
+            </div>
+        `;
+
+        if (jadwalLain.length === 0) {
+          html += `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs sm:text-sm text-slate-500">
+              Tidak ada jadwal sesi lainnya pada hari ${todayName}.
+            </div>
+          `;
+        } else {
+          html += `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5 lg:gap-4">`;
+          jadwalLain.forEach((doc) => {
+            html += renderLandscapeDoctorCard(doc, false);
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+
+        container.innerHTML = html;
+      } else {
+        // Weekly Overall Schedule: Doctor-row landscape matrix (Senin - Sabtu)
+        const matchingSchedules = schedules.filter(matchesFilter);
+        const doctorMap = new Map();
+
+        matchingSchedules.forEach((item) => {
+          const key = `${item.doctorName.trim().toLowerCase()}|${item.poliklinik}`;
+          if (!doctorMap.has(key)) {
+            doctorMap.set(key, {
+              doctorName: item.doctorName,
+              poliklinik: item.poliklinik,
+              photoUrl: item.photoUrl || '',
+              byDay: {
+                Senin: [],
+                Selasa: [],
+                Rabu: [],
+                Kamis: [],
+                Jumat: [],
+                Sabtu: []
+              }
+            });
+          }
+          const entry = doctorMap.get(key);
+          if (!entry.photoUrl && item.photoUrl) entry.photoUrl = item.photoUrl;
+          if (entry.byDay[item.day]) {
+            entry.byDay[item.day].push(item);
+          }
+        });
+
+        const groupedDoctors = Array.from(doctorMap.values()).sort((a, b) =>
+          a.doctorName.localeCompare(b.doctorName, 'id')
+        );
+
+        let weeklyHtml = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-ubIndigo to-ubRoyal text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-ubGold">
+              <div>
+                <h2 class="font-display font-extrabold text-lg sm:text-xl">
+                  Jadwal Keseluruhan Dokter RSGM UB (Senin–Sabtu)
+                </h2>
+                <p class="text-xs text-sky-200">Matriks mingguan per dokter dalam format landscape untuk layar display front office</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-ubGold text-ubIndigoDark">
+                ${groupedDoctors.length} Dokter Ditampilkan
+              </span>
+            </div>
+        `;
+
+        if (groupedDoctors.length === 0) {
+          weeklyHtml += `
+            <div class="p-10 text-center text-sm text-slate-500">
+              Tidak ada data jadwal mingguan yang sesuai dengan filter pencarian atau spesialisasi.
+            </div>
+          `;
+        } else {
+          weeklyHtml += `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[1080px]">
+                <thead>
+                  <tr class="bg-ubSurface border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-ubIndigo">
+                    <th class="py-3 px-4 w-[270px]">Dokter &amp; Spesialisasi</th>
+                    ${DAYS_ORDER.map(
+                      (day) => `
+                      <th class="py-3 px-2.5 text-center ${
+                        day === todayName ? 'bg-amber-100/80 text-ubIndigo border-b-2 border-ubGold' : ''
+                      }">
+                        ${day}
+                        ${day === todayName ? '<span class="block text-[10px] font-extrabold text-amber-800">HARI INI</span>' : ''}
+                      </th>
+                    `
+                    ).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+          `;
+
+          groupedDoctors.forEach((docGroup) => {
+            weeklyHtml += `
+              <tr class="hover:bg-ubSurface/60 transition align-top">
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3.5">
+                    ${renderDoctorAvatarHtml(docGroup, 'w-14 h-14', 'matrix')}
+                    <div class="min-w-0">
+                      <div class="font-display font-bold text-sm text-ubIndigo leading-snug">${escapeHtml(docGroup.doctorName)}</div>
+                      <div class="text-[11px] font-semibold text-ubCyanDark mt-0.5">${escapeHtml(docGroup.poliklinik)}</div>
+                    </div>
+                  </div>
+                </td>
+            `;
+
+            DAYS_ORDER.forEach((day) => {
+              const slots = (docGroup.byDay[day] || []).sort((a, b) => a.startTime.localeCompare(b.startTime));
+              const isTodayCol = day === todayName;
+              weeklyHtml += `<td class="py-2.5 px-2 ${isTodayCol ? 'bg-amber-50/40' : ''}">`;
+
+              if (slots.length === 0) {
+                weeklyHtml += `<div class="text-center text-slate-300 py-3 font-medium">—</div>`;
+              } else {
+                weeklyHtml += `<div class="space-y-1.5">`;
+                slots.forEach((slot) => {
+                  const isServing = slot.status === 'Sedang Pelayanan';
+                  const slotBoxClass = isServing
+                    ? 'bg-sky-50 border-ubCyan text-ubIndigo ring-1 ring-ubCyan/30'
+                    : slot.status === 'Tunda / Izin'
+                    ? 'bg-amber-50 border-amber-300 text-amber-950'
+                    : 'bg-ubSurface border-slate-200 text-slate-800';
+
+                  weeklyHtml += `
+                    <div class="rounded-xl border ${slotBoxClass} p-2 leading-tight">
+                      <div class="font-display font-extrabold text-[11px] tabular-nums">${escapeHtml(slot.startTime)}–${escapeHtml(slot.endTime)}</div>
+                      <div class="text-[10px] text-slate-600 truncate mt-0.5">${escapeHtml(slot.room)}</div>
+                      <div class="mt-1">${getStatusBadgeHtml(slot.status, false)}</div>
+                    </div>
+                  `;
+                });
+                weeklyHtml += `</div>`;
+              }
+
+              weeklyHtml += `</td>`;
+            });
+
+            weeklyHtml += `</tr>`;
+          });
+
+          weeklyHtml += `</tbody></table></div>`;
+        }
+
+        weeklyHtml += `</div>`;
+        container.innerHTML = weeklyHtml;
+      }
+    }
+
+    function renderLandscapeDoctorCard(doc, isServing) {
+      const cardBorder = isServing
+        ? 'border-ubCyan ring-2 ring-ubCyan/25 bg-white shadow-md'
+        : 'border-slate-200/90 bg-white shadow-2xs';
+
+      return `
+        <article class="rounded-2xl border ${cardBorder} p-4 flex flex-col justify-between transition hover:shadow-md hover:border-ubIndigo/30">
+          <div class="flex items-center gap-4">
+            ${renderDoctorAvatarHtml(doc, 'w-20 h-24 sm:w-22 sm:h-24', 'card')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-ubIndigo/8 text-ubIndigo truncate">
+                  ${escapeHtml(doc.poliklinik)}
+                </span>
+              </div>
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-ubIndigo mt-1 leading-snug">
+                ${escapeHtml(doc.doctorName)}
+              </h3>
+              <div class="mt-2">
+                ${getStatusBadgeHtml(doc.status, true)}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400 font-medium">Waktu Praktik</span>
+              <span class="font-display font-bold text-ubIndigo tabular-nums">${escapeHtml(doc.startTime)} – ${escapeHtml(doc.endTime)} WIB</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400 font-medium">Ruang / Klinik</span>
+              <span class="font-semibold text-slate-800 truncate max-w-[65%]">${escapeHtml(doc.room)}</span>
+            </div>
+            ${
+              doc.notes
+                ? `<p class="text-[11px] text-slate-500 pt-1 truncate" title="${escapeHtml(doc.notes)}">${escapeHtml(doc.notes)}</p>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 7. ADMIN FORM, PHOTO UPLOAD, CRUD & JSON BACKUP
+    // =========================================================================
+    function refreshPhotoPreview() {
+      const previewEl = document.getElementById('admin-photo-preview');
+      if (!previewEl) return;
+      const name = document.getElementById('doctor-name')?.value || 'Dokter RSGM UB';
+      const poli = document.getElementById('doctor-poli')?.value || 'Gigi Umum & Preventif';
+      const customData = document.getElementById('doctor-photo-data')?.value || '';
+
+      previewEl.innerHTML = renderDoctorAvatarHtml(
+        { doctorName: name, poliklinik: poli, photoUrl: customData },
+        'w-full h-full'
+      );
+    }
+
+    function handlePhotoFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (JPG, PNG, atau WebP).', 'warning');
+        return;
+      }
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 1.5 MB agar penyimpanan browser tetap optimal.', 'warning');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('doctor-photo-data').value = e.target.result;
+        document.getElementById('doctor-photo-url').value = '';
+        refreshPhotoPreview();
+        showToast('Foto dokter berhasil dimuat.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePhotoUrlInput() {
+      const urlVal = document.getElementById('doctor-photo-url').value.trim();
+      document.getElementById('doctor-photo-data').value = urlVal;
+      refreshPhotoPreview();
+    }
+
+    function clearCustomPhoto() {
+      document.getElementById('doctor-photo-data').value = '';
+      document.getElementById('doctor-photo-url').value = '';
+      const fileInput = document.getElementById('doctor-photo-file');
+      if (fileInput) fileInput.value = '';
+      refreshPhotoPreview();
+      showToast('Menggunakan potret otomatis dokter.', 'info');
+    }
+
+    function renderAdminTable() {
+      const searchVal = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+      const dayVal = document.getElementById('admin-day-filter')?.value || 'ALL';
+      const poliVal = document.getElementById('admin-poli-filter')?.value || 'ALL';
+
+      document.getElementById('admin-total-count').textContent = schedules.length;
+
+      const filtered = schedules
+        .filter((item) => {
+          const matchDay = dayVal === 'ALL' || item.day === dayVal;
+          const matchPoli = poliVal === 'ALL' || item.poliklinik === poliVal;
+          const matchSearch =
+            !searchVal ||
+            item.doctorName.toLowerCase().includes(searchVal) ||
+            item.room.toLowerCase().includes(searchVal) ||
+            item.poliklinik.toLowerCase().includes(searchVal);
+          return matchDay && matchPoli && matchSearch;
+        })
+        .sort((a, b) => {
+          const dayDiff = DAYS_ORDER.indexOf(a.day) - DAYS_ORDER.indexOf(b.day);
+          if (dayDiff !== 0) return dayDiff;
+          return a.startTime.localeCompare(b.startTime);
+        });
+
+      const tbody = document.getElementById('admin-table-body');
+      const emptyState = document.getElementById('admin-empty-state');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered
+        .map(
+          (item) => `
+          <tr class="hover:bg-ubSurface/70 transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3.5">
+                ${renderDoctorAvatarHtml(item, 'w-13 h-13', 'table')}
+                <div>
+                  <div class="font-display font-bold text-ubIndigo">${escapeHtml(item.doctorName)}</div>
+                  <div class="text-xs font-semibold text-ubCyanDark">${escapeHtml(item.poliklinik)}</div>
+                  ${item.notes ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.notes)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-semibold text-slate-800">${escapeHtml(item.day)}</div>
+              <div class="text-xs text-slate-500 tabular-nums">${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)}</div>
+            </td>
+            <td class="py-3 px-4 text-xs sm:text-sm text-slate-700">
+              ${escapeHtml(item.room)}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <button
+                type="button"
+                onclick="cycleScheduleStatus('${item.id}')"
+                title="Klik untuk mengganti status secara cepat"
+                class="cursor-pointer transition hover:scale-[1.03]"
+              >
+                ${getStatusBadgeHtml(item.status)}
+              </button>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="duplicateSchedule('${item.id}')"
+                  title="Duplikasi jadwal"
+                  class="p-2 rounded-lg text-slate-600 hover:text-ubIndigo hover:bg-slate-100 transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="editSchedule('${item.id}')"
+                  title="Edit jadwal"
+                  class="p-2 rounded-lg text-amber-700 hover:bg-amber-50 transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteSchedule('${item.id}')"
+                  title="Hapus jadwal"
+                  class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function refreshPhotoPreview() {
+      const previewEl = document.getElementById('admin-photo-preview');
+      if (!previewEl) return;
+      const name = document.getElementById('doctor-name')?.value || 'Dokter RSGM UB';
+      const poli = document.getElementById('doctor-poli')?.value || 'Gigi Umum & Preventif';
+      const customData = document.getElementById('doctor-photo-data')?.value || '';
+
+      previewEl.innerHTML = renderDoctorAvatarHtml(
+        { doctorName: name, poliklinik: poli, photoUrl: customData },
+        'w-full h-full',
+        'preview'
+      );
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('edit-schedule-id').value.trim();
+      const doctorName = document.getElementById('doctor-name').value.trim();
+      const poliklinik = document.getElementById('doctor-poli').value;
+      const day = document.getElementById('doctor-day').value;
+      const room = document.getElementById('doctor-room').value.trim();
+      const startTime = document.getElementById('doctor-start').value;
+      const endTime = document.getElementById('doctor-end').value;
+      const status = document.getElementById('doctor-status').value;
+      const photoUrl = document.getElementById('doctor-photo-data').value.trim();
+      const notes = document.getElementById('doctor-notes').value.trim();
+
+      if (!doctorName || !room || !startTime || !endTime) {
+        showToast('Mohon lengkapi seluruh kolom wajib.', 'error');
+        return;
+      }
+
+      if (endTime <= startTime) {
+        showToast('Jam selesai harus lebih akhir dari jam mulai.', 'warning');
+        return;
+      }
+
+      if (editId) {
+        const idx = schedules.findIndex((s) => s.id === editId);
+        if (idx !== -1) {
+          schedules[idx] = {
+            ...schedules[idx],
+            doctorName,
+            poliklinik,
+            day,
+            room,
+            startTime,
+            endTime,
+            status,
+            photoUrl,
+            notes
+          };
+          saveSchedules();
+          renderAdminTable();
+          resetForm();
+          showToast('Jadwal dokter berhasil diperbarui.', 'success');
+        }
+      } else {
+        schedules.push({
+          id: 'ub-sch-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          doctorName,
+          poliklinik,
+          day,
+          room,
+          startTime,
+          endTime,
+          status,
+          photoUrl,
+          notes
+        });
+        saveSchedules();
+        renderAdminTable();
+        resetForm();
+        showToast('Jadwal dokter baru berhasil ditambahkan.', 'success');
+      }
+    }
+
+    function editSchedule(id) {
+      const item = schedules.find((s) => s.id === id);
+      if (!item) return;
+
+      document.getElementById('edit-schedule-id').value = item.id;
+      document.getElementById('doctor-name').value = item.doctorName;
+      document.getElementById('doctor-poli').value = item.poliklinik;
+      document.getElementById('doctor-day').value = item.day;
+      document.getElementById('doctor-room').value = item.room;
+      document.getElementById('doctor-start').value = item.startTime;
+      document.getElementById('doctor-end').value = item.endTime;
+      document.getElementById('doctor-status').value = item.status;
+      document.getElementById('doctor-photo-data').value = item.photoUrl || '';
+      document.getElementById('doctor-photo-url').value =
+        item.photoUrl && !item.photoUrl.startsWith('data:') ? item.photoUrl : '';
+      document.getElementById('doctor-notes').value = item.notes || '';
+
+      document.getElementById('form-mode-badge').textContent = 'Mode Edit Jadwal';
+      document.getElementById('form-mode-badge').className =
+        'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+      document.getElementById('form-heading').textContent = 'Ubah Jadwal Praktik Dokter';
+      document.getElementById('submit-btn-text').textContent = 'Simpan Perubahan';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      refreshPhotoPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function duplicateSchedule(id) {
+      const item = schedules.find((s) => s.id === id);
+      if (!item) return;
+
+      schedules.push({
+        ...item,
+        id: 'ub-sch-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        notes: item.notes ? `${item.notes} (Salinan)` : 'Salinan jadwal'
+      });
+      saveSchedules();
+      renderAdminTable();
+      showToast(`Jadwal ${item.doctorName} berhasil diduplikasi.`, 'success');
+    }
+
+    function cycleScheduleStatus(id) {
+      const order = ['Sedang Pelayanan', 'Terjadwal', 'Selesai', 'Tunda / Izin'];
+      const idx = schedules.findIndex((s) => s.id === id);
+      if (idx === -1) return;
+
+      const nextStatus = order[(order.indexOf(schedules[idx].status) + 1) % order.length];
+      schedules[idx].status = nextStatus;
+      saveSchedules();
+      renderAdminTable();
+      showToast(`Status diubah menjadi "${nextStatus}".`, 'info');
+    }
+
+    function deleteSchedule(id) {
+      const item = schedules.find((s) => s.id === id);
+      if (!item) return;
+
+      openConfirmModal({
+        title: 'Hapus Jadwal Dokter',
+        message: `Hapus jadwal ${item.doctorName} pada hari ${item.day} (${item.startTime}–${item.endTime})?`,
+        okText: 'Hapus',
+        onConfirm: () => {
+          schedules = schedules.filter((s) => s.id !== id);
+          saveSchedules();
+          renderAdminTable();
+          showToast('Jadwal dokter dihapus.', 'success');
+        }
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('schedule-form').reset();
+      document.getElementById('edit-schedule-id').value = '';
+      document.getElementById('doctor-photo-data').value = '';
+      document.getElementById('doctor-photo-url').value = '';
+      document.getElementById('doctor-start').value = '08:00';
+      document.getElementById('doctor-end').value = '12:00';
+      document.getElementById('doctor-status').value = 'Terjadwal';
+
+      document.getElementById('form-mode-badge').textContent = 'Tambah Jadwal Baru';
+      document.getElementById('form-mode-badge').className =
+        'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-ubCyanDark';
+      document.getElementById('form-heading').textContent = 'Form Jadwal Praktik Dokter';
+      document.getElementById('submit-btn-text').textContent = 'Simpan Jadwal Dokter';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      refreshPhotoPreview();
+    }
+
+    function resetToDefaultData() {
+      openConfirmModal({
+        title: 'Reset Data Contoh RSGM UB',
+        message: 'Kembalikan seluruh jadwal dan teks pengumuman ke data contoh awal RSGM UB?',
+        okText: 'Ya, Reset',
+        onConfirm: () => {
+          schedules = [...DEFAULT_SCHEDULES];
+          tickerMessages = [...DEFAULT_TICKER_MESSAGES];
+          saveSchedules();
+          localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+          renderTicker();
+          syncTickerEditor();
+          resetForm();
+          renderAdminTable();
+          showToast('Data contoh RSGM UB berhasil dipulihkan.', 'success');
+        }
+      });
+    }
+
+    function exportSchedulesJSON() {
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          institution: 'RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang)',
+          schedules,
+          tickerMessages
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `rsgm-ub-jadwal-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diekspor.', 'success');
+      } catch (err) {
+        console.error('Ekspor gagal:', err);
+        showToast('Gagal mengekspor data JSON.', 'error');
+      }
+    }
+
+    function importSchedulesJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const rawList = Array.isArray(parsed) ? parsed : parsed?.schedules;
+          if (!Array.isArray(rawList)) {
+            showToast('Format JSON tidak dikenali.', 'error');
+            return;
+          }
+          const valid = rawList
+            .filter((item) => item && item.doctorName && item.poliklinik)
+            .map((item, idx) => ({
+              id: item.id || `ub-imp-${Date.now()}-${idx}`,
+              doctorName: String(item.doctorName),
+              poliklinik: String(item.poliklinik),
+              day: DAYS_ORDER.includes(item.day) ? item.day : 'Senin',
+              room: String(item.room || 'Klinik RSGM UB'),
+              startTime: String(item.startTime || '08:00'),
+              endTime: String(item.endTime || '12:00'),
+              status: String(item.status || 'Terjadwal'),
+              photoUrl: String(item.photoUrl || ''),
+              notes: String(item.notes || '')
+            }));
+
+          if (valid.length === 0) {
+            showToast('Tidak ada data jadwal valid dalam file JSON.', 'warning');
+            return;
+          }
+
+          schedules = valid;
+          if (!Array.isArray(parsed) && Array.isArray(parsed.tickerMessages) && parsed.tickerMessages.length > 0) {
+            tickerMessages = parsed.tickerMessages;
+            localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+            renderTicker();
+            syncTickerEditor();
+          }
+
+          saveSchedules();
+          renderAdminTable();
+          showToast(`Berhasil mengimpor ${valid.length} jadwal dokter.`, 'success');
+        } catch (err) {
+          console.error('Impor gagal:', err);
+          showToast('File JSON tidak valid atau rusak.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 8. TOAST, CONFIRM MODAL & SECURITY HELPERS
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'bg-ubIndigo text-white border-ubGold',
+        error: 'bg-rose-900 text-rose-50 border-rose-400/40',
+        warning: 'bg-amber-900 text-amber-50 border-amber-400/40',
+        info: 'bg-ubRoyal text-white border-ubCyan'
+      };
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${
+        palette[type] || palette.info
+      }`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold cursor-pointer">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3600);
+    }
+
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal({ title, message, okText = 'Ya, Lanjutkan', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-ok-btn').textContent = okText;
+      pendingConfirmCallback = onConfirm;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP APPLICATION
+    // =========================================================================
+    function initAppOnce() {
+      if (window.__rsgmAppInitialized) return;
+      window.__rsgmAppInitialized = true;
+
+      populateSpecialtyDropdowns();
+      loadSchedules();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderDisplayView();
+      renderAdminTable();
+      refreshPhotoPreview();
+
+      if (window.location.hash.toLowerCase() === '#admin') {
+        switchView('admin');
+      } else {
+        toggleKioskMode(true, true);
+        setTimeout(() => {
+          if (currentView === 'display' && !isAutoScroll) {
+            renderDisplayView();
+            startAutoScroll();
+          }
+        }, 120);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initAppOnce);
+    window.addEventListener('load', () => {
+      initAppOnce();
+      if (currentView === 'display' && !isAutoScroll) {
+        startAutoScroll();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash.toLowerCase() === '#admin') {
+        switchView('admin');
+      } else if (currentView === 'admin') {
+        switchView('display');
+      }
+    });
+
+    // Shortcut Alt + A untuk membuka Halaman Admin saat dibutuhkan
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+        e.preventDefault();
+        switchView(currentView === 'admin' ? 'display' : 'admin');
+      }
+    });
+  </script>
+</body>
+</html>
