@@ -227,11 +227,11 @@
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
               <div>
                 <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
-                  Selasa, 15 Desember 2026
+                  Rabu, 16 Desember 2026
                 </div>
                 <div class="flex items-baseline gap-1">
                   <span id="live-clock" class="font-display font-extrabold text-xl sm:text-2xl lg:text-[26px] tracking-wider text-white tabular-nums">
-                    14:13:00
+                    08:07:00
                   </span>
                   <span class="text-xs font-extrabold text-ubGold">WIB</span>
                 </div>
@@ -240,7 +240,7 @@
               <div class="text-right sm:text-left">
                 <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Hari Ini</div>
                 <div id="active-day-badge" class="mt-0.5 inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-ubGold text-ubIndigoDark">
-                  Selasa
+                  Rabu
                 </div>
               </div>
             </div>
@@ -745,6 +745,7 @@
     ];
 
     const DAYS_ORDER = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const STATUS_CYCLE = ['Sedang Pelayanan', 'Terjadwal', 'Selesai', 'Tunda / Izin'];
 
     const DEFAULT_TICKER_MESSAGES = [
       'Selamat datang di RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang). Layanan Sen–Sab sesuai jadwal praktik dokter.',
@@ -910,9 +911,78 @@
     let autoScrollInterval = null;
     let autoRotateInterval = null;
     let autoScrollResetTimer = null;
+    let lastClockMinuteKey = '';
 
     // =========================================================================
-    // 2. DOCTOR PORTRAIT GENERATOR (UNIQUE SVG PORTRAIT + IMAGE + INITIALS)
+    // 2. ESCAPING, TOAST & CONFIRMATION MODAL HELPERS
+    // =========================================================================
+    function escapeHtml(value = '') {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-ubIndigoDark text-white border-ubGold',
+        warning: 'bg-amber-950 text-amber-100 border-amber-400',
+        error: 'bg-rose-950 text-rose-100 border-rose-400',
+        info: 'bg-ubIndigo text-white border-sky-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border-l-4 px-4 py-3 shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function openConfirmModal({ title, message, okText = 'Ya, Lanjutkan', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-title');
+      const msgEl = document.getElementById('confirm-message');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      if (!modal || !okBtn || !cancelBtn) {
+        if (window.confirm(message) && typeof onConfirm === 'function') onConfirm();
+        return;
+      }
+
+      titleEl.textContent = title || 'Konfirmasi Tindakan';
+      msgEl.textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
+      okBtn.textContent = okText;
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      cancelBtn.onclick = closeModal;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 3. DOCTOR PORTRAIT GENERATOR (UNIQUE SVG PORTRAIT + IMAGE + INITIALS)
     // =========================================================================
     function getDoctorInitials(name = '') {
       const cleaned = name
@@ -968,17 +1038,13 @@
         <rect width="100" height="100" rx="18" fill="url(#bg)"/>
         <circle cx="82" cy="18" r="14" fill="#EAB308" fill-opacity="0.22"/>
         ${hairSvg}
-        <!-- Doctor Coat & Shirt -->
         <path d="M18 100 C20 77, 34 69, 50 69 C66 69, 80 77, 82 100 Z" fill="#FFFFFF"/>
         <path d="M41 69 L50 86 L59 69" fill="none" stroke="${accent}" stroke-width="3.2" stroke-linejoin="round"/>
         <path d="M22 100 C24 83, 33 75, 42 72 L45 100 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
         <path d="M78 100 C76 83, 67 75, 58 72 L55 100 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-        <!-- Stethoscope / Dental Badge Accent -->
         <circle cx="64" cy="84" r="3.5" fill="#EAB308"/>
-        <!-- Neck & Head -->
         <rect x="44" y="58" width="12" height="13" rx="5" fill="${skin}"/>
         <ellipse cx="50" cy="46" rx="14.5" ry="16.5" fill="${skin}"/>
-        <!-- Eyes & Smile -->
         <circle cx="44.5" cy="45" r="1.8" fill="#1E293B"/>
         <circle cx="55.5" cy="45" r="1.8" fill="#1E293B"/>
         <path d="M46.5 53 Q50 56.5 53.5 53" fill="none" stroke="#9A5B47" stroke-width="1.8" stroke-linecap="round"/>
@@ -1040,14 +1106,14 @@
     }
 
     // =========================================================================
-    // 3. STORAGE & INITIALIZATION
+    // 4. STORAGE & INITIALIZATION
     // =========================================================================
-    function loadSchedules() {
+    function loadSchedules({ showToastOnSync = false } = {}) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           schedules = [...DEFAULT_SCHEDULES];
-          saveSchedules();
+          saveSchedules({ notifyDisplay: false });
         } else {
           const parsed = JSON.parse(raw);
           schedules = Array.isArray(parsed) ? parsed : [...DEFAULT_SCHEDULES];
@@ -1069,13 +1135,21 @@
       } catch (err) {
         console.error('Gagal memuat pengumuman ticker:', err);
       }
+
       renderTicker();
       syncTickerEditor();
+
+      if (showToastOnSync) {
+        showToast('Jadwal dokter diperbarui secara real-time.', 'info');
+      }
     }
 
-    function saveSchedules() {
+    function saveSchedules({ notifyDisplay = true } = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules));
+        if (notifyDisplay && currentView === 'display') {
+          renderDisplayView({ preserveScroll: true });
+        }
       } catch (err) {
         console.error('Gagal menyimpan jadwal:', err);
         showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
@@ -1101,6 +1175,9 @@
         console.error('Gagal menyimpan ticker:', err);
       }
       renderTicker();
+      if (currentView === 'display') {
+        renderDisplayView({ preserveScroll: true });
+      }
       showToast('Teks pengumuman ticker Front Office diperbarui.', 'success');
     }
 
@@ -1135,7 +1212,7 @@
     }
 
     // =========================================================================
-    // 4. CLOCK & DATE HELPERS
+    // 5. CLOCK, AUTO-START PRACTICE & DATE HELPERS
     // =========================================================================
     function getIndonesianDayName(dateObj = new Date()) {
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -1151,6 +1228,44 @@
       return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
     }
 
+    function parseTimeToMinutes(hhmm = '') {
+      const match = /^(\d{2}):(\d{2})$/.exec(String(hhmm).trim());
+      if (!match) return null;
+      const hours = Number(match[1]);
+      const minutes = Number(match[2]);
+      if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+      return hours * 60 + minutes;
+    }
+
+    // Otomatis mengubah status "Terjadwal" menjadi "Sedang Pelayanan" saat jam praktik tiba
+    function evaluateLivePracticeStatus(now = new Date()) {
+      const todayName = getIndonesianDayName(now);
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      let changedCount = 0;
+
+      schedules = schedules.map((item) => {
+        if (item.day !== todayName || item.status !== 'Terjadwal') return item;
+        const startMin = parseTimeToMinutes(item.startTime);
+        const endMin = parseTimeToMinutes(item.endTime);
+        if (startMin !== null && endMin !== null && currentMinutes >= startMin && currentMinutes < endMin) {
+          changedCount += 1;
+          return { ...item, status: 'Sedang Pelayanan' };
+        }
+        return item;
+      });
+
+      if (changedCount > 0) {
+        saveSchedules({ notifyDisplay: false });
+        if (currentView === 'admin') {
+          renderAdminTable();
+        }
+        if (currentView === 'display') {
+          renderDisplayView({ preserveScroll: true });
+        }
+        showToast(`${changedCount} jadwal dokter otomatis masuk jam pelayanan.`, 'info');
+      }
+    }
+
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -1164,10 +1279,19 @@
       if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
       if (dateEl) dateEl.textContent = formatIndonesianDate(now);
       if (badgeEl) badgeEl.textContent = getIndonesianDayName(now);
+
+      const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${hh}:${mm}`;
+      if (minuteKey !== lastClockMinuteKey) {
+        lastClockMinuteKey = minuteKey;
+        evaluateLivePracticeStatus(now);
+        if (currentView === 'display') {
+          renderDisplayView({ preserveScroll: true });
+        }
+      }
     }
 
     // =========================================================================
-    // 5. NAVIGATION, TABS & TV KIOSK CONTROLS
+    // 6. NAVIGATION, TABS & TV KIOSK CONTROLS
     // =========================================================================
     function switchView(viewName) {
       currentView = viewName === 'admin' ? 'admin' : 'display';
@@ -1245,7 +1369,6 @@
       else startAutoScroll();
     }
 
-    // Mengaktifkan atau menghentikan rotasi otomatis antara tab "Pelayanan Hari Ini" dan "Jadwal Keseluruhan"
     function toggleAutoRotateTab() {
       if (isAutoRotateTab) {
         stopAutoRotateTab();
@@ -1371,7 +1494,7 @@
     }
 
     // =========================================================================
-    // 6. FRONT OFFICE 16:9 DISPLAY RENDERING
+    // 7. FRONT OFFICE 16:9 DISPLAY RENDERING
     // =========================================================================
     function getStatusBadgeHtml(status, large = false) {
       const sizeClass = large ? 'px-2.5 py-1 text-xs' : 'px-2.5 py-0.5 text-[11px]';
@@ -1404,7 +1527,10 @@
       }
     }
 
-    function renderDisplayView() {
+    function renderDisplayView({ preserveScroll = false } = {}) {
+      const scrollContainer = document.getElementById('display-content-container');
+      const prevScrollTop = preserveScroll && scrollContainer ? scrollContainer.scrollTop : 0;
+
       const todayName = getIndonesianDayName(new Date());
       const searchQuery = (document.getElementById('display-search-input')?.value || '').trim().toLowerCase();
       const poliFilter = document.getElementById('display-poli-filter')?.value || 'ALL';
@@ -1418,7 +1544,6 @@
         (s) => s.day === todayName && (s.status === 'Selesai' || s.status === 'Tunda / Izin')
       ).length;
 
-      // Update 4 Landscape KPI Cards
       const kpiStrip = document.getElementById('display-kpi-strip');
       kpiStrip.innerHTML = `
         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 flex items-center gap-3">
@@ -1487,7 +1612,6 @@
 
         let html = '';
 
-        // Section 1: Sedang Pelayanan (Landscape 4-Column Wide Grid for 16:9)
         html += `
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -1519,7 +1643,6 @@
         }
         html += `</div>`;
 
-        // Section 2: Jadwal Lainnya Hari Ini
         html += `
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -1549,7 +1672,6 @@
 
         container.innerHTML = html;
       } else {
-        // Weekly Overall Schedule: Doctor-row landscape matrix (Senin - Sabtu)
         const matchingSchedules = schedules.filter(matchesFilter);
         const doctorMap = new Map();
 
@@ -1678,6 +1800,11 @@
         weeklyHtml += `</div>`;
         container.innerHTML = weeklyHtml;
       }
+
+      if (preserveScroll && scrollContainer) {
+        const maxScroll = Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight);
+        scrollContainer.scrollTop = Math.min(prevScrollTop, maxScroll);
+      }
     }
 
     function renderLandscapeDoctorCard(doc, isServing) {
@@ -1724,46 +1851,49 @@
     }
 
     // =========================================================================
-    // 7. ADMIN FORM, PHOTO UPLOAD, CRUD & JSON BACKUP
+    // 8. ADMIN FORM, PHOTO UPLOAD, TABLE & JSON IMPORT/EXPORT
     // =========================================================================
     function refreshPhotoPreview() {
       const previewEl = document.getElementById('admin-photo-preview');
       if (!previewEl) return;
-      const name = document.getElementById('doctor-name')?.value || 'Dokter RSGM UB';
-      const poli = document.getElementById('doctor-poli')?.value || 'Gigi Umum & Preventif';
-      const customData = document.getElementById('doctor-photo-data')?.value || '';
+
+      const doctorName = document.getElementById('doctor-name')?.value || 'drg. RSGM UB';
+      const poliklinik = document.getElementById('doctor-poli')?.value || SPECIALTIES_LIST[0];
+      const customData = (document.getElementById('doctor-photo-data')?.value || '').trim();
+      const urlInput = (document.getElementById('doctor-photo-url')?.value || '').trim();
+      const photoUrl = customData || urlInput;
 
       previewEl.innerHTML = renderDoctorAvatarHtml(
-        { doctorName: name, poliklinik: poli, photoUrl: customData },
-        'w-full h-full'
+        { doctorName, poliklinik, photoUrl },
+        'w-full h-full',
+        'matrix'
       );
     }
 
     function handlePhotoFileUpload(event) {
-      const file = event.target.files?.[0];
+      const file = event.target?.files?.[0];
       if (!file) return;
       if (!file.type.startsWith('image/')) {
-        showToast('Pilih file gambar (JPG, PNG, atau WebP).', 'warning');
-        return;
-      }
-      if (file.size > 1.5 * 1024 * 1024) {
-        showToast('Ukuran foto maksimal 1.5 MB agar penyimpanan browser tetap optimal.', 'warning');
+        showToast('Pilih berkas gambar (JPG, PNG, atau WebP).', 'warning');
         return;
       }
 
       const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('doctor-photo-data').value = e.target.result;
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        document.getElementById('doctor-photo-data').value = dataUrl;
         document.getElementById('doctor-photo-url').value = '';
         refreshPhotoPreview();
-        showToast('Foto dokter berhasil dimuat.', 'success');
+        showToast('Foto dokter berhasil dimuat ke form.', 'success');
       };
       reader.readAsDataURL(file);
     }
 
     function handlePhotoUrlInput() {
-      const urlVal = document.getElementById('doctor-photo-url').value.trim();
-      document.getElementById('doctor-photo-data').value = urlVal;
+      const urlVal = (document.getElementById('doctor-photo-url')?.value || '').trim();
+      if (urlVal) {
+        document.getElementById('doctor-photo-data').value = '';
+      }
       refreshPhotoPreview();
     }
 
@@ -1773,174 +1903,58 @@
       const fileInput = document.getElementById('doctor-photo-file');
       if (fileInput) fileInput.value = '';
       refreshPhotoPreview();
-      showToast('Menggunakan potret otomatis dokter.', 'info');
     }
 
-    function renderAdminTable() {
-      const searchVal = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
-      const dayVal = document.getElementById('admin-day-filter')?.value || 'ALL';
-      const poliVal = document.getElementById('admin-poli-filter')?.value || 'ALL';
-
-      document.getElementById('admin-total-count').textContent = schedules.length;
-
-      const filtered = schedules
-        .filter((item) => {
-          const matchDay = dayVal === 'ALL' || item.day === dayVal;
-          const matchPoli = poliVal === 'ALL' || item.poliklinik === poliVal;
-          const matchSearch =
-            !searchVal ||
-            item.doctorName.toLowerCase().includes(searchVal) ||
-            item.room.toLowerCase().includes(searchVal) ||
-            item.poliklinik.toLowerCase().includes(searchVal);
-          return matchDay && matchPoli && matchSearch;
-        })
-        .sort((a, b) => {
-          const dayDiff = DAYS_ORDER.indexOf(a.day) - DAYS_ORDER.indexOf(b.day);
-          if (dayDiff !== 0) return dayDiff;
-          return a.startTime.localeCompare(b.startTime);
-        });
-
-      const tbody = document.getElementById('admin-table-body');
-      const emptyState = document.getElementById('admin-empty-state');
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      tbody.innerHTML = filtered
-        .map(
-          (item) => `
-          <tr class="hover:bg-ubSurface/70 transition">
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-3.5">
-                ${renderDoctorAvatarHtml(item, 'w-13 h-13', 'table')}
-                <div>
-                  <div class="font-display font-bold text-ubIndigo">${escapeHtml(item.doctorName)}</div>
-                  <div class="text-xs font-semibold text-ubCyanDark">${escapeHtml(item.poliklinik)}</div>
-                  ${item.notes ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.notes)}</div>` : ''}
-                </div>
-              </div>
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <div class="font-semibold text-slate-800">${escapeHtml(item.day)}</div>
-              <div class="text-xs text-slate-500 tabular-nums">${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)}</div>
-            </td>
-            <td class="py-3 px-4 text-xs sm:text-sm text-slate-700">
-              ${escapeHtml(item.room)}
-            </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <button
-                type="button"
-                onclick="cycleScheduleStatus('${item.id}')"
-                title="Klik untuk mengganti status secara cepat"
-                class="cursor-pointer transition hover:scale-[1.03]"
-              >
-                ${getStatusBadgeHtml(item.status)}
-              </button>
-            </td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  onclick="duplicateSchedule('${item.id}')"
-                  title="Duplikasi jadwal"
-                  class="p-2 rounded-lg text-slate-600 hover:text-ubIndigo hover:bg-slate-100 transition cursor-pointer"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onclick="editSchedule('${item.id}')"
-                  title="Edit jadwal"
-                  class="p-2 rounded-lg text-amber-700 hover:bg-amber-50 transition cursor-pointer"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onclick="deleteSchedule('${item.id}')"
-                  title="Hapus jadwal"
-                  class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                  </svg>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `
-        )
-        .join('');
-    }
-
-    function refreshPhotoPreview() {
-      const previewEl = document.getElementById('admin-photo-preview');
-      if (!previewEl) return;
-      const name = document.getElementById('doctor-name')?.value || 'Dokter RSGM UB';
-      const poli = document.getElementById('doctor-poli')?.value || 'Gigi Umum & Preventif';
-      const customData = document.getElementById('doctor-photo-data')?.value || '';
-
-      previewEl.innerHTML = renderDoctorAvatarHtml(
-        { doctorName: name, poliklinik: poli, photoUrl: customData },
-        'w-full h-full',
-        'preview'
-      );
+    function resetForm() {
+      const form = document.getElementById('schedule-form');
+      if (form) form.reset();
+      document.getElementById('edit-schedule-id').value = '';
+      document.getElementById('doctor-photo-data').value = '';
+      document.getElementById('doctor-photo-url').value = '';
+      document.getElementById('doctor-start').value = '08:00';
+      document.getElementById('doctor-end').value = '12:00';
+      document.getElementById('doctor-status').value = 'Terjadwal';
+      document.getElementById('form-mode-badge').textContent = 'Tambah Jadwal Baru';
+      document.getElementById('form-heading').textContent = 'Form Jadwal Praktik Dokter';
+      document.getElementById('submit-btn-text').textContent = 'Simpan Jadwal Dokter';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      refreshPhotoPreview();
     }
 
     function handleFormSubmit(event) {
       event.preventDefault();
-      const editId = document.getElementById('edit-schedule-id').value.trim();
-      const doctorName = document.getElementById('doctor-name').value.trim();
+
+      const editId = (document.getElementById('edit-schedule-id').value || '').trim();
+      const doctorName = (document.getElementById('doctor-name').value || '').trim();
       const poliklinik = document.getElementById('doctor-poli').value;
       const day = document.getElementById('doctor-day').value;
-      const room = document.getElementById('doctor-room').value.trim();
+      const room = (document.getElementById('doctor-room').value || '').trim();
       const startTime = document.getElementById('doctor-start').value;
       const endTime = document.getElementById('doctor-end').value;
       const status = document.getElementById('doctor-status').value;
-      const photoUrl = document.getElementById('doctor-photo-data').value.trim();
-      const notes = document.getElementById('doctor-notes').value.trim();
+      const customData = (document.getElementById('doctor-photo-data').value || '').trim();
+      const urlInput = (document.getElementById('doctor-photo-url').value || '').trim();
+      const photoUrl = customData || urlInput;
+      const notes = (document.getElementById('doctor-notes').value || '').trim();
 
       if (!doctorName || !room || !startTime || !endTime) {
-        showToast('Mohon lengkapi seluruh kolom wajib.', 'error');
-        return;
-      }
-
-      if (endTime <= startTime) {
-        showToast('Jam selesai harus lebih akhir dari jam mulai.', 'warning');
+        showToast('Lengkapi semua kolom wajib jadwal dokter.', 'warning');
         return;
       }
 
       if (editId) {
-        const idx = schedules.findIndex((s) => s.id === editId);
-        if (idx !== -1) {
-          schedules[idx] = {
-            ...schedules[idx],
-            doctorName,
-            poliklinik,
-            day,
-            room,
-            startTime,
-            endTime,
-            status,
-            photoUrl,
-            notes
-          };
-          saveSchedules();
-          renderAdminTable();
-          resetForm();
-          showToast('Jadwal dokter berhasil diperbarui.', 'success');
-        }
+        schedules = schedules.map((item) =>
+          item.id === editId
+            ? { ...item, doctorName, poliklinik, day, room, startTime, endTime, status, photoUrl, notes }
+            : item
+        );
+        saveSchedules({ notifyDisplay: true });
+        renderAdminTable();
+        resetForm();
+        showToast('Jadwal dokter berhasil diperbarui.', 'success');
       } else {
-        schedules.push({
-          id: 'ub-sch-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        const newSchedule = {
+          id: `ub-sch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           doctorName,
           poliklinik,
           day,
@@ -1950,193 +1964,243 @@
           status,
           photoUrl,
           notes
-        });
-        saveSchedules();
+        };
+        schedules.unshift(newSchedule);
+        saveSchedules({ notifyDisplay: true });
         renderAdminTable();
         resetForm();
         showToast('Jadwal dokter baru berhasil ditambahkan.', 'success');
       }
     }
 
-    function editSchedule(id) {
-      const item = schedules.find((s) => s.id === id);
-      if (!item) return;
+    function startEditSchedule(id) {
+      const target = schedules.find((s) => s.id === id);
+      if (!target) return;
 
-      document.getElementById('edit-schedule-id').value = item.id;
-      document.getElementById('doctor-name').value = item.doctorName;
-      document.getElementById('doctor-poli').value = item.poliklinik;
-      document.getElementById('doctor-day').value = item.day;
-      document.getElementById('doctor-room').value = item.room;
-      document.getElementById('doctor-start').value = item.startTime;
-      document.getElementById('doctor-end').value = item.endTime;
-      document.getElementById('doctor-status').value = item.status;
-      document.getElementById('doctor-photo-data').value = item.photoUrl || '';
-      document.getElementById('doctor-photo-url').value =
-        item.photoUrl && !item.photoUrl.startsWith('data:') ? item.photoUrl : '';
-      document.getElementById('doctor-notes').value = item.notes || '';
+      document.getElementById('edit-schedule-id').value = target.id;
+      document.getElementById('doctor-name').value = target.doctorName;
+      document.getElementById('doctor-poli').value = target.poliklinik;
+      document.getElementById('doctor-day').value = target.day;
+      document.getElementById('doctor-room').value = target.room;
+      document.getElementById('doctor-start').value = target.startTime;
+      document.getElementById('doctor-end').value = target.endTime;
+      document.getElementById('doctor-status').value = target.status;
+      document.getElementById('doctor-notes').value = target.notes || '';
+
+      const rawPhoto = target.photoUrl || '';
+      if (rawPhoto.startsWith('data:')) {
+        document.getElementById('doctor-photo-data').value = rawPhoto;
+        document.getElementById('doctor-photo-url').value = '';
+      } else {
+        document.getElementById('doctor-photo-data').value = '';
+        document.getElementById('doctor-photo-url').value = rawPhoto;
+      }
 
       document.getElementById('form-mode-badge').textContent = 'Mode Edit Jadwal';
-      document.getElementById('form-mode-badge').className =
-        'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
-      document.getElementById('form-heading').textContent = 'Ubah Jadwal Praktik Dokter';
-      document.getElementById('submit-btn-text').textContent = 'Simpan Perubahan';
+      document.getElementById('form-heading').textContent = 'Edit Jadwal Praktik Dokter';
+      document.getElementById('submit-btn-text').textContent = 'Perbarui Jadwal Dokter';
       document.getElementById('cancel-edit-btn').classList.remove('hidden');
 
       refreshPhotoPreview();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('schedule-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function duplicateSchedule(id) {
-      const item = schedules.find((s) => s.id === id);
-      if (!item) return;
+      const target = schedules.find((s) => s.id === id);
+      if (!target) return;
 
-      schedules.push({
-        ...item,
-        id: 'ub-sch-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        notes: item.notes ? `${item.notes} (Salinan)` : 'Salinan jadwal'
-      });
-      saveSchedules();
+      const copy = {
+        ...target,
+        id: `ub-sch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+      };
+      schedules.unshift(copy);
+      saveSchedules({ notifyDisplay: true });
       renderAdminTable();
-      showToast(`Jadwal ${item.doctorName} berhasil diduplikasi.`, 'success');
+      showToast(`Jadwal ${target.doctorName} berhasil diduplikasi.`, 'success');
     }
 
     function cycleScheduleStatus(id) {
-      const order = ['Sedang Pelayanan', 'Terjadwal', 'Selesai', 'Tunda / Izin'];
-      const idx = schedules.findIndex((s) => s.id === id);
-      if (idx === -1) return;
+      const target = schedules.find((s) => s.id === id);
+      if (!target) return;
 
-      const nextStatus = order[(order.indexOf(schedules[idx].status) + 1) % order.length];
-      schedules[idx].status = nextStatus;
-      saveSchedules();
+      const currentIdx = STATUS_CYCLE.indexOf(target.status);
+      const nextStatus = STATUS_CYCLE[(currentIdx + 1) % STATUS_CYCLE.length];
+      target.status = nextStatus;
+
+      saveSchedules({ notifyDisplay: true });
       renderAdminTable();
-      showToast(`Status diubah menjadi "${nextStatus}".`, 'info');
+      showToast(`Status ${target.doctorName} diubah menjadi "${nextStatus}".`, 'info');
     }
 
     function deleteSchedule(id) {
-      const item = schedules.find((s) => s.id === id);
-      if (!item) return;
+      const target = schedules.find((s) => s.id === id);
+      if (!target) return;
 
       openConfirmModal({
         title: 'Hapus Jadwal Dokter',
-        message: `Hapus jadwal ${item.doctorName} pada hari ${item.day} (${item.startTime}–${item.endTime})?`,
-        okText: 'Hapus',
+        message: `Hapus jadwal praktik ${target.doctorName} pada hari ${target.day} (${target.startTime}–${target.endTime})?`,
+        okText: 'Ya, Hapus',
         onConfirm: () => {
           schedules = schedules.filter((s) => s.id !== id);
-          saveSchedules();
+          saveSchedules({ notifyDisplay: true });
           renderAdminTable();
-          showToast('Jadwal dokter dihapus.', 'success');
+          showToast('Jadwal dokter telah dihapus.', 'success');
         }
       });
     }
 
-    function resetForm() {
-      document.getElementById('schedule-form').reset();
-      document.getElementById('edit-schedule-id').value = '';
-      document.getElementById('doctor-photo-data').value = '';
-      document.getElementById('doctor-photo-url').value = '';
-      document.getElementById('doctor-start').value = '08:00';
-      document.getElementById('doctor-end').value = '12:00';
-      document.getElementById('doctor-status').value = 'Terjadwal';
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-table-body');
+      const emptyEl = document.getElementById('admin-empty-state');
+      const totalEl = document.getElementById('admin-total-count');
+      if (!tbody) return;
 
-      document.getElementById('form-mode-badge').textContent = 'Tambah Jadwal Baru';
-      document.getElementById('form-mode-badge').className =
-        'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-ubCyanDark';
-      document.getElementById('form-heading').textContent = 'Form Jadwal Praktik Dokter';
-      document.getElementById('submit-btn-text').textContent = 'Simpan Jadwal Dokter';
-      document.getElementById('cancel-edit-btn').classList.add('hidden');
-      refreshPhotoPreview();
-    }
+      const searchVal = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+      const dayVal = document.getElementById('admin-day-filter')?.value || 'ALL';
+      const poliVal = document.getElementById('admin-poli-filter')?.value || 'ALL';
 
-    function resetToDefaultData() {
-      openConfirmModal({
-        title: 'Reset Data Contoh RSGM UB',
-        message: 'Kembalikan seluruh jadwal dan teks pengumuman ke data contoh awal RSGM UB?',
-        okText: 'Ya, Reset',
-        onConfirm: () => {
-          schedules = [...DEFAULT_SCHEDULES];
-          tickerMessages = [...DEFAULT_TICKER_MESSAGES];
-          saveSchedules();
-          localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
-          renderTicker();
-          syncTickerEditor();
-          resetForm();
-          renderAdminTable();
-          showToast('Data contoh RSGM UB berhasil dipulihkan.', 'success');
-        }
+      const filtered = schedules.filter((item) => {
+        const matchDay = dayVal === 'ALL' || item.day === dayVal;
+        const matchPoli = poliVal === 'ALL' || item.poliklinik === poliVal;
+        const matchSearch =
+          !searchVal ||
+          item.doctorName.toLowerCase().includes(searchVal) ||
+          item.poliklinik.toLowerCase().includes(searchVal) ||
+          item.room.toLowerCase().includes(searchVal);
+        return matchDay && matchPoli && matchSearch;
       });
+
+      if (totalEl) totalEl.textContent = String(filtered.length);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered
+        .map((item) => {
+          return `
+            <tr class="hover:bg-ubSurface/60 transition align-middle">
+              <td class="py-3.5 px-4">
+                <div class="flex items-center gap-3">
+                  ${renderDoctorAvatarHtml(item, 'w-12 h-12', 'matrix')}
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-ubIndigo leading-snug">${escapeHtml(item.doctorName)}</div>
+                    <div class="text-xs font-semibold text-ubCyanDark">${escapeHtml(item.poliklinik)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <div class="font-bold text-slate-800 text-xs">${escapeHtml(item.day)}</div>
+                <div class="font-display font-semibold text-xs text-slate-500 tabular-nums">${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)} WIB</div>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="text-xs font-semibold text-slate-800">${escapeHtml(item.room)}</div>
+                ${item.notes ? `<div class="text-[11px] text-slate-500 truncate max-w-[220px]">${escapeHtml(item.notes)}</div>` : ''}
+              </td>
+              <td class="py-3.5 px-4">
+                <button
+                  type="button"
+                  title="Klik untuk mengganti status"
+                  onclick="cycleScheduleStatus('${escapeHtml(item.id)}')"
+                  class="cursor-pointer focus:outline-none"
+                >
+                  ${getStatusBadgeHtml(item.status, false)}
+                </button>
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="startEditSchedule('${escapeHtml(item.id)}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-ubCyanDark border border-sky-200 transition cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onclick="duplicateSchedule('${escapeHtml(item.id)}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                  >
+                    Duplikat
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteSchedule('${escapeHtml(item.id)}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
     }
 
     function exportSchedulesJSON() {
-      try {
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          institution: 'RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang)',
-          schedules,
-          tickerMessages
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `rsgm-ub-jadwal-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast('Backup JSON berhasil diekspor.', 'success');
-      } catch (err) {
-        console.error('Ekspor gagal:', err);
-        showToast('Gagal mengekspor data JSON.', 'error');
-      }
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        hospital: 'RSGM Universitas Brawijaya',
+        schedules,
+        tickerMessages
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `jadwal-dokter-rsgm-ub-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('Data jadwal berhasil diekspor ke berkas JSON.', 'success');
     }
 
     function importSchedulesJSON(event) {
-      const file = event.target.files?.[0];
+      const file = event.target?.files?.[0];
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          const rawList = Array.isArray(parsed) ? parsed : parsed?.schedules;
-          if (!Array.isArray(rawList)) {
-            showToast('Format JSON tidak dikenali.', 'error');
-            return;
-          }
-          const valid = rawList
-            .filter((item) => item && item.doctorName && item.poliklinik)
-            .map((item, idx) => ({
-              id: item.id || `ub-imp-${Date.now()}-${idx}`,
-              doctorName: String(item.doctorName),
-              poliklinik: String(item.poliklinik),
-              day: DAYS_ORDER.includes(item.day) ? item.day : 'Senin',
-              room: String(item.room || 'Klinik RSGM UB'),
-              startTime: String(item.startTime || '08:00'),
-              endTime: String(item.endTime || '12:00'),
-              status: String(item.status || 'Terjadwal'),
-              photoUrl: String(item.photoUrl || ''),
-              notes: String(item.notes || '')
-            }));
-
-          if (valid.length === 0) {
-            showToast('Tidak ada data jadwal valid dalam file JSON.', 'warning');
+          const parsed = JSON.parse(String(reader.result || ''));
+          const importedList = Array.isArray(parsed) ? parsed : parsed?.schedules;
+          if (!Array.isArray(importedList)) {
+            showToast('Format JSON tidak valid.', 'error');
             return;
           }
 
-          schedules = valid;
-          if (!Array.isArray(parsed) && Array.isArray(parsed.tickerMessages) && parsed.tickerMessages.length > 0) {
-            tickerMessages = parsed.tickerMessages;
+          schedules = importedList.map((item, idx) => ({
+            id: String(item.id || `ub-imp-${Date.now()}-${idx}`),
+            doctorName: String(item.doctorName || '').trim(),
+            poliklinik: String(item.poliklinik || SPECIALTIES_LIST[0]).trim(),
+            room: String(item.room || '').trim(),
+            day: DAYS_ORDER.includes(item.day) ? item.day : 'Senin',
+            startTime: String(item.startTime || '08:00'),
+            endTime: String(item.endTime || '12:00'),
+            status: STATUS_CYCLE.includes(item.status) ? item.status : 'Terjadwal',
+            photoUrl: String(item.photoUrl || ''),
+            notes: String(item.notes || '')
+          })).filter((item) => item.doctorName && item.room);
+
+          if (Array.isArray(parsed?.tickerMessages) && parsed.tickerMessages.length > 0) {
+            tickerMessages = parsed.tickerMessages.map((m) => String(m).trim()).filter(Boolean);
             localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
             renderTicker();
             syncTickerEditor();
           }
 
-          saveSchedules();
+          saveSchedules({ notifyDisplay: true });
           renderAdminTable();
-          showToast(`Berhasil mengimpor ${valid.length} jadwal dokter.`, 'success');
+          showToast(`${schedules.length} jadwal dokter berhasil diimpor.`, 'success');
         } catch (err) {
-          console.error('Impor gagal:', err);
-          showToast('File JSON tidak valid atau rusak.', 'error');
+          console.error('Gagal impor JSON:', err);
+          showToast('Berkas JSON tidak dapat dibaca.', 'error');
         } finally {
           event.target.value = '';
         }
@@ -2144,69 +2208,31 @@
       reader.readAsText(file);
     }
 
-    // =========================================================================
-    // 8. TOAST, CONFIRM MODAL & SECURITY HELPERS
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const palette = {
-        success: 'bg-ubIndigo text-white border-ubGold',
-        error: 'bg-rose-900 text-rose-50 border-rose-400/40',
-        warning: 'bg-amber-900 text-amber-50 border-amber-400/40',
-        info: 'bg-ubRoyal text-white border-ubCyan'
-      };
-      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${
-        palette[type] || palette.info
-      }`;
-      toast.innerHTML = `
-        <span>${escapeHtml(message)}</span>
-        <button type="button" onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold cursor-pointer">✕</button>
-      `;
-      container.appendChild(toast);
-      setTimeout(() => {
-        if (toast.parentElement) toast.remove();
-      }, 3600);
-    }
-
-    let pendingConfirmCallback = null;
-
-    function openConfirmModal({ title, message, okText = 'Ya, Lanjutkan', onConfirm }) {
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      document.getElementById('confirm-ok-btn').textContent = okText;
-      pendingConfirmCallback = onConfirm;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmModal() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      pendingConfirmCallback = null;
-    }
-
-    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
-    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      const cb = pendingConfirmCallback;
-      closeConfirmModal();
-      if (typeof cb === 'function') cb();
-    });
-
-    function escapeHtml(str) {
-      if (typeof str !== 'string') return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function resetToDefaultData() {
+      openConfirmModal({
+        title: 'Reset Data Contoh RSGM UB',
+        message: 'Kembalikan seluruh jadwal dokter dan teks pengumuman ke data contoh bawaan RSGM UB?',
+        okText: 'Ya, Reset Data',
+        onConfirm: () => {
+          schedules = [...DEFAULT_SCHEDULES];
+          tickerMessages = [...DEFAULT_TICKER_MESSAGES];
+          try {
+            localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+          } catch (err) {
+            console.error(err);
+          }
+          saveSchedules({ notifyDisplay: true });
+          renderTicker();
+          syncTickerEditor();
+          renderAdminTable();
+          resetForm();
+          showToast('Data jadwal dan pengumuman dikembalikan ke data contoh.', 'success');
+        }
+      });
     }
 
     // =========================================================================
-    // 9. BOOTSTRAP APPLICATION
+    // 9. BOOTSTRAP APPLICATION & REAL-TIME SYNC LISTENERS
     // =========================================================================
     function initAppOnce() {
       if (window.__rsgmAppInitialized) return;
@@ -2214,6 +2240,7 @@
 
       populateSpecialtyDropdowns();
       loadSchedules();
+      evaluateLivePracticeStatus(new Date());
       updateClock();
       setInterval(updateClock, 1000);
       renderDisplayView();
@@ -2232,6 +2259,23 @@
         }, 120);
       }
     }
+
+    // Sinkronisasi langsung antar-tab saat admin mengubah jadwal atau pengumuman
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY) {
+        loadSchedules({ showToastOnSync: true });
+        if (currentView === 'admin') {
+          renderAdminTable();
+        } else {
+          renderDisplayView({ preserveScroll: true });
+        }
+      } else if (event.key === TICKER_STORAGE_KEY) {
+        loadSchedules({ showToastOnSync: false });
+        if (currentView === 'display') {
+          renderDisplayView({ preserveScroll: true });
+        }
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', initAppOnce);
     window.addEventListener('load', () => {
