@@ -513,13 +513,15 @@
                 <label for="doctor-room" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                   Ruang / Klinik <span class="text-rose-500">*</span>
                 </label>
-                <input
+                <select
                   id="doctor-room"
-                  type="text"
                   required
-                  placeholder="Contoh: Poli Konservasi Lt. 2 - R.01"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
-                />
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ubSurface border border-slate-300 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+                >
+                  <option value="Poli Gigi Umum - Lantai 1">Poli Gigi Umum - Lantai 1</option>
+                  <option value="Poli Gigi Spesialis - Lantai 1">Poli Gigi Spesialis - Lantai 1</option>
+                  <option value="Poli Umum - Lantai 1">Poli Umum - Lantai 1</option>
+                </select>
               </div>
             </div>
 
@@ -746,6 +748,11 @@
 
     const DAYS_ORDER = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const STATUS_CYCLE = ['Sedang Pelayanan', 'Terjadwal', 'Selesai', 'Tunda / Izin'];
+    const ROOM_OPTIONS = [
+      'Poli Gigi Umum - Lantai 1',
+      'Poli Gigi Spesialis - Lantai 1',
+      'Poli Umum - Lantai 1'
+    ];
 
     const DEFAULT_TICKER_MESSAGES = [
       'Selamat datang di RSGM Universitas Brawijaya (Jl. Veteran No. 16A, Malang). Layanan Sen–Sab sesuai jadwal praktik dokter.',
@@ -758,7 +765,7 @@
         id: 'ub-sch-1',
         doctorName: 'drg. Ratna Wulandari, Sp.KG',
         poliklinik: 'Konservasi Gigi',
-        room: 'Klinik Konservasi Lt. 2 - R.01',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Selasa',
         startTime: '13:00',
         endTime: '16:30',
@@ -770,7 +777,7 @@
         id: 'ub-sch-2',
         doctorName: 'drg. Hendra Wijaya, Sp.Ort',
         poliklinik: 'Ortodonsia',
-        room: 'Klinik Ortodonsia Lt. 2 - R.03',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Selasa',
         startTime: '09:00',
         endTime: '14:00',
@@ -782,7 +789,7 @@
         id: 'ub-sch-3',
         doctorName: 'drg. Bambang Suryono, Sp.BMM',
         poliklinik: 'Bedah Mulut & Maksilofasial',
-        room: 'Klinik Bedah Mulut Lt. 1 - R.02',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Selasa',
         startTime: '13:00',
         endTime: '17:00',
@@ -794,7 +801,7 @@
         id: 'ub-sch-4',
         doctorName: 'drg. Nabila Rahmawati',
         poliklinik: 'Gigi Umum & Preventif',
-        room: 'Poli Gigi Umum Lt. 1 - R.04',
+        room: 'Poli Gigi Umum - Lantai 1',
         day: 'Selasa',
         startTime: '08:00',
         endTime: '16:00',
@@ -806,7 +813,7 @@
         id: 'ub-sch-5',
         doctorName: 'drg. Farhan Ramadhan, Sp.Pros',
         poliklinik: 'Prostodonsia',
-        room: 'Klinik Prostodonsia Lt. 3 - R.01',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Selasa',
         startTime: '14:30',
         endTime: '17:30',
@@ -818,7 +825,7 @@
         id: 'ub-sch-6',
         doctorName: 'drg. Ayu Kartikasari, Sp.Perio',
         poliklinik: 'Periodonsia',
-        room: 'Klinik Periodonsia Lt. 2 - R.04',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Selasa',
         startTime: '08:00',
         endTime: '12:00',
@@ -830,7 +837,7 @@
         id: 'ub-sch-7',
         doctorName: 'drg. Nadia Kusuma, Sp.KGA',
         poliklinik: 'Kedokteran Gigi Anak',
-        room: 'Klinik Pedodonsia Lt. 1 - R.05',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Selasa',
         startTime: '09:00',
         endTime: '13:00',
@@ -842,7 +849,7 @@
         id: 'ub-sch-8',
         doctorName: 'drg. Citra Maharani, Sp.PM',
         poliklinik: 'Penyakit Mulut',
-        room: 'Klinik Penyakit Mulut Lt. 2 - R.06',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Senin',
         startTime: '08:30',
         endTime: '12:30',
@@ -854,7 +861,7 @@
         id: 'ub-sch-9',
         doctorName: 'drg. Dimas Pratama, Sp.RKG',
         poliklinik: 'Radiologi Kedokteran Gigi',
-        room: 'Unit Radiologi Dental Lt. 1 - R.01',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Rabu',
         startTime: '08:00',
         endTime: '15:00',
@@ -866,7 +873,7 @@
         id: 'ub-sch-10',
         doctorName: 'drg. Lukman Hakim, Sp.KG',
         poliklinik: 'Konservasi Gigi',
-        room: 'Klinik Konservasi Lt. 2 - R.02',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Kamis',
         startTime: '09:00',
         endTime: '13:30',
@@ -878,7 +885,7 @@
         id: 'ub-sch-11',
         doctorName: 'drg. Sofia Anggraini, Sp.Ort',
         poliklinik: 'Ortodonsia',
-        room: 'Klinik Ortodonsia Lt. 2 - R.03',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Jumat',
         startTime: '09:00',
         endTime: '13:00',
@@ -890,7 +897,7 @@
         id: 'ub-sch-12',
         doctorName: 'drg. Arif Rahman, Sp.BM',
         poliklinik: 'Bedah Mulut & Maksilofasial',
-        room: 'Klinik Bedah Mulut Lt. 1 - R.01',
+        room: 'Poli Gigi Spesialis - Lantai 1',
         day: 'Sabtu',
         startTime: '08:30',
         endTime: '12:00',
@@ -1900,9 +1907,18 @@
     function clearCustomPhoto() {
       document.getElementById('doctor-photo-data').value = '';
       document.getElementById('doctor-photo-url').value = '';
-      const fileInput = document.getElementById('doctor-photo-file');
-      if (fileInput) fileInput.value = '';
       refreshPhotoPreview();
+      showToast('Kembali menggunakan potret otomatis dokter.', 'info');
+    }
+
+    function normalizeRoomOption(roomValue = '') {
+      const cleaned = String(roomValue || '').trim();
+      if (ROOM_OPTIONS.includes(cleaned)) return cleaned;
+      const lower = cleaned.toLowerCase();
+      if (lower.includes('spesialis')) return 'Poli Gigi Spesialis - Lantai 1';
+      if (lower.includes('gigi umum') || lower.includes('gigi')) return 'Poli Gigi Umum - Lantai 1';
+      if (lower.includes('umum')) return 'Poli Umum - Lantai 1';
+      return ROOM_OPTIONS[0];
     }
 
     function resetForm() {
@@ -1911,6 +1927,7 @@
       document.getElementById('edit-schedule-id').value = '';
       document.getElementById('doctor-photo-data').value = '';
       document.getElementById('doctor-photo-url').value = '';
+      document.getElementById('doctor-room').value = ROOM_OPTIONS[0];
       document.getElementById('doctor-start').value = '08:00';
       document.getElementById('doctor-end').value = '12:00';
       document.getElementById('doctor-status').value = 'Terjadwal';
@@ -1928,7 +1945,7 @@
       const doctorName = (document.getElementById('doctor-name').value || '').trim();
       const poliklinik = document.getElementById('doctor-poli').value;
       const day = document.getElementById('doctor-day').value;
-      const room = (document.getElementById('doctor-room').value || '').trim();
+      const room = normalizeRoomOption(document.getElementById('doctor-room').value);
       const startTime = document.getElementById('doctor-start').value;
       const endTime = document.getElementById('doctor-end').value;
       const status = document.getElementById('doctor-status').value;
@@ -1981,7 +1998,7 @@
       document.getElementById('doctor-name').value = target.doctorName;
       document.getElementById('doctor-poli').value = target.poliklinik;
       document.getElementById('doctor-day').value = target.day;
-      document.getElementById('doctor-room').value = target.room;
+      document.getElementById('doctor-room').value = normalizeRoomOption(target.room);
       document.getElementById('doctor-start').value = target.startTime;
       document.getElementById('doctor-end').value = target.endTime;
       document.getElementById('doctor-status').value = target.status;
@@ -2179,7 +2196,7 @@
             id: String(item.id || `ub-imp-${Date.now()}-${idx}`),
             doctorName: String(item.doctorName || '').trim(),
             poliklinik: String(item.poliklinik || SPECIALTIES_LIST[0]).trim(),
-            room: String(item.room || '').trim(),
+            room: normalizeRoomOption(item.room),
             day: DAYS_ORDER.includes(item.day) ? item.day : 'Senin',
             startTime: String(item.startTime || '08:00'),
             endTime: String(item.endTime || '12:00'),
