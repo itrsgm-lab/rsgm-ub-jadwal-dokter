@@ -1301,8 +1301,6 @@
     function buildCloudHeaders(includeJson = false, targetUrl = '') {
       const headers = {};
       const isFirebase = isFirebaseRestEndpoint(targetUrl || cloudSyncConfig.endpointUrl);
-      // Untuk Firebase Realtime Database REST API tanpa token khusus, gunakan simple request
-      // agar browser tidak memicu CORS preflight (OPTIONS) dengan header non-standar.
       if (includeJson && !isFirebase) {
         headers['Content-Type'] = 'application/json';
       }
@@ -1364,14 +1362,18 @@
       }
     }
 
-    async function syncFromCloudNow(showFeedback = false) {
+    async function syncFromCloudNow(showFeedback = false, { forceApply = false } = {}) {
       if (!cloudSyncConfig.endpointUrl) {
         if (firestoreReady && firestoreDocRef && firestoreCurrentUser) {
           try {
             const { getDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
             const snap = await getDoc(firestoreDocRef);
             if (snap.exists()) {
-              applyRemoteCloudPayload(snap.data(), { showToastOnChange: true, silentNoChange: !showFeedback });
+              applyRemoteCloudPayload(snap.data(), {
+                showToastOnChange: true,
+                silentNoChange: !showFeedback,
+                forceApply
+              });
               updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
               return true;
             }
@@ -1417,7 +1419,8 @@
 
         const changed = applyRemoteCloudPayload(remoteData, {
           showToastOnChange: true,
-          silentNoChange: !showFeedback
+          silentNoChange: !showFeedback,
+          forceApply
         });
         updateCloudBadge('Cloud: Tersinkron', 'live');
         return changed;
@@ -1447,7 +1450,10 @@
       }, CLOUD_POLL_INTERVAL_MS);
     }
 
-    function applyRemoteCloudPayload(remoteRecord, { showToastOnChange = true, silentNoChange = true } = {}) {
+    function applyRemoteCloudPayload(
+      remoteRecord,
+      { showToastOnChange = true, silentNoChange = true, forceApply = false } = {}
+    ) {
       if (!remoteRecord || typeof remoteRecord !== 'object') return false;
 
       const remoteSchedulesRaw = Array.isArray(remoteRecord)
@@ -1471,7 +1477,7 @@
       });
 
       const hasChanges = incomingSig !== getDataSignature();
-      if (hasChanges) {
+      if (hasChanges || forceApply) {
         isApplyingRemoteFirestore = true;
         try {
           schedules = normalizedRemoteSchedules;
@@ -1497,7 +1503,7 @@
           } else {
             renderAdminTable();
           }
-          if (showToastOnChange) {
+          if (hasChanges && showToastOnChange) {
             showToast('Data jadwal terbaru berhasil dimuat dari cloud.', 'info');
           }
         } finally {
@@ -3015,7 +3021,7 @@
       refreshPhotoPreview();
       setupCloudPolling();
       if (cloudSyncConfig.endpointUrl) {
-        syncFromCloudNow(false);
+        syncFromCloudNow(false, { forceApply: true });
       }
 
       if (window.location.hash.toLowerCase() === '#admin') {
