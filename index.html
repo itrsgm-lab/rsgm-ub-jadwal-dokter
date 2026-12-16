@@ -49,7 +49,7 @@
   </script>
 
   <style>
-    /* Custom scrollbar & utility styling */
+    /* Pengaturan scrollbar dan utilitas tampilan */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -65,7 +65,7 @@
       background: rgba(27, 35, 88, 0.45);
     }
 
-    /* Pause ticker when hovered */
+    /* Jeda teks berjalan saat kursor diarahkan */
     .ticker-wrapper:hover .ticker-track {
       animation-play-state: paused;
     }
@@ -86,13 +86,13 @@
       animation: rsgmTickerMarquee 32s linear infinite;
     }
 
-    /* Subtle UB medical pattern */
+    /* Pola latar belakang halus */
     .ub-pattern {
       background-image: radial-gradient(rgba(234, 179, 8, 0.16) 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
-    /* Dedicated viewport-locked display framing so only the schedule body scrolls */
+    /* Pembingkaian layar display terkunci tinggi viewport agar hanya area jadwal yang menggulir */
     #view-display {
       height: 100dvh;
       max-height: 100dvh;
@@ -114,7 +114,7 @@
       scroll-behavior: auto;
     }
 
-    /* Elegant studio frame & subtle sheen for doctor portraits */
+    /* Bingkai foto dokter */
     .doctor-portrait-frame {
       background: linear-gradient(155deg, #f8fafc 0%, #e0f2fe 55%, #fef9c3 135%);
       box-shadow: inset 0 0 0 1px rgba(27, 35, 88, 0.08);
@@ -127,10 +127,10 @@
 </head>
 
 <body class="bg-ubSurface text-slate-800 antialiased selection:bg-amber-200 selection:text-ubIndigo min-h-screen flex flex-col">
-  <!-- Toast Notification Container -->
+  <!-- Wadah Notifikasi Toast -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
-  <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+  <!-- Modal Konfirmasi Kustom -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ubIndigoDark/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
       <div class="flex items-start gap-3.5">
@@ -155,7 +155,7 @@
     </div>
   </div>
 
-  <!-- Schedule Form Popup Modal (Admin) -->
+  <!-- Modal Popup Form Jadwal Dokter (Admin) -->
   <div id="schedule-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ubIndigoDark/65 backdrop-blur-xs p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full my-auto overflow-hidden">
       <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal text-white flex items-center justify-between gap-3 border-b-2 border-ubGold">
@@ -292,7 +292,7 @@
           </div>
         </div>
 
-        <!-- Foto Dokter (Upload File, URL Foto, atau Potret Otomatis) -->
+        <!-- Foto Dokter (Unggah Berkas, URL Foto, atau Potret Otomatis) -->
         <div class="bg-ubSurface/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-ubIndigo">Foto Dokter</span>
@@ -307,7 +307,7 @@
 
           <div class="flex items-center gap-3.5">
             <div id="admin-photo-preview" class="w-16 h-16 rounded-xl overflow-hidden border-2 border-ubGold/60 bg-white shrink-0 shadow-2xs">
-              <!-- Rendered via JS -->
+              <!-- Dirender lewat JS -->
             </div>
             <div class="flex-1 space-y-2 min-w-0">
               <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-50 text-ubIndigo border border-slate-300 cursor-pointer transition">
@@ -364,7 +364,7 @@
     </div>
   </div>
 
-  <!-- Floating Kiosk TV Controls Bar (Visible only in Mode TV) -->
+  <!-- Bilah Kontrol Mode TV Melayang (Tampil hanya saat Mode TV aktif) -->
   <div id="kiosk-toolbar" class="fixed top-2 right-2 z-50 hidden items-center gap-1 bg-ubIndigoDark/85 hover:bg-ubIndigoDark/95 backdrop-blur-md text-white px-2 py-1 rounded-xl border border-ubGold/40 shadow-lg transition">
     <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1">TV</span>
     <button
@@ -397,14 +397,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: FRONT OFFICE TV DISPLAY (16:9 LANDSCAPE)                      -->
+  <!-- TAMPILAN 1: DISPLAY TV FRONT OFFICE (16:9 LANDSCAPE)                 -->
   <!-- ===================================================================== -->
   <main id="view-display" class="kiosk-16-9 flex flex-col">
-    <!-- Compact 16:9 Landscape Header & KPI Row -->
+    <!-- Header Ringkas & Baris Indikator (KPI) -->
     <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
       <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-          <!-- Title & Address -->
+          <!-- Judul & Alamat -->
           <div class="flex items-center gap-4 min-w-0">
             <img
               id="rsgm-header-logo"
@@ -429,14 +429,14 @@
             </div>
           </div>
 
-          <!-- Real-Time WIB Clock + Landscape KPI Strip -->
+          <!-- Jam WIB Real-Time + Ringkasan KPI -->
           <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-            <!-- KPI Cards (4 compact landscape cards) -->
+            <!-- Kartu Ringkasan KPI -->
             <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <!-- Populated dynamically via JS -->
+              <!-- Diisi otomatis lewat JS -->
             </div>
 
-            <!-- Live Clock Box -->
+            <!-- Kotak Jam Real-Time -->
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
               <div>
                 <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
@@ -462,11 +462,11 @@
       </div>
     </section>
 
-    <!-- Filter & Tab Toolbar -->
+    <!-- Bilah Filter & Tab -->
     <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
       <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <!-- Display Mode Switcher -->
+          <!-- Pengalih Mode Tampilan -->
           <div class="inline-flex bg-ubSurface p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
             <button
               id="tab-today-btn"
@@ -490,7 +490,7 @@
             </button>
           </div>
 
-          <!-- Search & Poliklinik Filter -->
+          <!-- Pencarian & Filter Poliklinik -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-2xl lg:justify-end">
             <div class="relative flex-1 min-w-[210px]">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -517,12 +517,12 @@
       </div>
     </section>
 
-    <!-- Main 16:9 Landscape Content Container (Independent Scroll Area) -->
+    <!-- Wadah Konten Utama Display (Area Gulir Mandiri) -->
     <section id="display-content-container" class="flex-1 min-h-0 overflow-y-auto max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 space-y-5">
-      <!-- Dynamically rendered by renderDisplayView() -->
+      <!-- Dirender otomatis oleh renderDisplayView() -->
     </section>
 
-    <!-- Patient Announcement Ticker Footer (Always Pinned at Bottom of Display View) -->
+    <!-- Footer Pengumuman Berjalan Pasien -->
     <footer class="shrink-0 z-20 bg-ubIndigoDark text-white border-t-2 border-ubGold shadow-[0_-6px_20px_rgba(18,24,62,0.22)]">
       <div class="max-w-[1920px] mx-auto flex items-stretch overflow-hidden">
         <div class="bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs sm:text-sm px-4 py-2.5 flex items-center gap-2 shrink-0 z-10">
@@ -533,7 +533,7 @@
         </div>
         <div class="ticker-wrapper flex-1 overflow-hidden flex items-center py-2.5">
           <div id="ticker-track" class="ticker-track flex whitespace-nowrap gap-12 text-xs sm:text-sm text-slate-100 font-medium">
-            <!-- Populated dynamically via JS -->
+            <!-- Diisi otomatis lewat JS -->
           </div>
         </div>
       </div>
@@ -541,10 +541,10 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: ADMIN PANEL (PENGELOLAAN JADWAL DOKTER RSGM UB)             -->
+  <!-- TAMPILAN 2: PANEL ADMIN (PENGELOLAAN JADWAL DOKTER RSGM UB)          -->
   <!-- ===================================================================== -->
   <main id="view-admin" class="hidden flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Admin Navigation & Mode TV Bar (Inside Admin Page) -->
+    <!-- Bilah Navigasi Admin & Mode TV -->
     <div class="bg-ubIndigo text-white rounded-2xl px-4 sm:px-6 py-3 mb-6 shadow-md border border-white/10 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-lg bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs flex items-center justify-center">
@@ -557,6 +557,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <span
+          id="cloud-sync-badge"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-bold bg-white/10 text-sky-100 border border-white/15"
+        >
+          <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <span id="cloud-sync-label">Cloud: Memuat...</span>
+        </span>
+
         <button
           id="admin-go-display-btn"
           type="button"
@@ -584,7 +592,7 @@
       </div>
     </div>
 
-    <!-- Admin Header & Actions -->
+    <!-- Header Admin & Tombol Aksi -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-ubIndigo/10 text-ubIndigo border border-ubIndigo/20 mb-2">
@@ -599,7 +607,7 @@
         </p>
       </div>
 
-      <!-- Primary & Data Toolbar -->
+      <!-- Bilah Tombol Utama & Data -->
       <div class="flex flex-wrap items-center gap-2">
         <button
           id="open-add-schedule-btn"
@@ -657,9 +665,9 @@
       </div>
     </div>
 
-    <!-- Admin Main Grid (Schedule Table + Ticker Settings) -->
+    <!-- Grid Utama Admin (Tabel Jadwal + Pengaturan Pengumuman & Cloud) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-      <!-- Left / Main Column: Admin Schedule Table with Pagination -->
+      <!-- Kolom Kiri / Utama: Tabel Jadwal Admin dengan Paginasi -->
       <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
@@ -672,7 +680,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">
-              Klik badge status untuk mengubah status secara instan, atau gunakan tombol Edit, Duplikat, dan Hapus.
+              Klik lencana status untuk mengganti status secara langsung, atau gunakan tombol Edit, Duplikat, dan Hapus.
             </p>
           </div>
 
@@ -687,7 +695,7 @@
             <select
               id="admin-day-filter"
               onchange="handleAdminFilterChange()"
-              class="px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:outline-none focus:ring-2 focus:ring-ubCyan cursor-pointer"
+              class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:outline-none focus:ring-2 focus:ring-ubCyan cursor-pointer"
             >
               <option value="ALL">Semua Hari</option>
               <option value="Senin">Senin</option>
@@ -700,7 +708,7 @@
             <select
               id="admin-poli-filter"
               onchange="handleAdminFilterChange()"
-              class="px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:outline-none focus:ring-2 focus:ring-ubCyan cursor-pointer"
+              class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:outline-none focus:ring-2 focus:ring-ubCyan cursor-pointer"
             >
               <option value="ALL">Semua Spesialisasi</option>
             </select>
@@ -719,7 +727,7 @@
               </tr>
             </thead>
             <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated dynamically via JS -->
+              <!-- Diisi otomatis lewat JS -->
             </tbody>
           </table>
         </div>
@@ -729,7 +737,7 @@
           <p class="text-xs text-slate-500 mt-1">Ubah filter pencarian atau klik tombol "Tambah Jadwal Dokter" di atas.</p>
         </div>
 
-        <!-- Pagination Footer -->
+        <!-- Bilah Paginasi -->
         <div id="admin-pagination-bar" class="px-5 sm:px-6 py-3.5 bg-ubSurface/70 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
           <div class="flex items-center gap-3 text-slate-600">
             <span id="admin-pagination-info" class="font-semibold">Menampilkan 0–0 dari 0 jadwal</span>
@@ -748,14 +756,14 @@
           </div>
 
           <div id="admin-pagination-controls" class="flex items-center gap-1.5 flex-wrap">
-            <!-- Populated dynamically via JS -->
+            <!-- Diisi otomatis lewat JS -->
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Ticker Announcement & Quick Info -->
+      <!-- Kolom Kanan: Pengaturan Ticker Pengumuman, Sinkronisasi Cloud & Panduan -->
       <div class="xl:col-span-4 space-y-6">
-        <!-- Ticker Announcement Editor Card -->
+        <!-- Kartu Pengaturan Teks Berjalan -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -781,7 +789,66 @@
           </div>
         </div>
 
-        <!-- Operational Guide Card -->
+        <!-- Kartu Konfigurasi Sinkronisasi Cloud -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="font-display font-bold text-base text-ubIndigo">Sinkronisasi Cloud Lintas Perangkat</h3>
+              <p class="text-xs text-slate-500">Data tersimpan terpusat agar tetap muncul di browser lain, incognito, &amp; TV.</p>
+            </div>
+            <span id="cloud-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-ubCyanDark">
+              Menghubungkan...
+            </span>
+          </div>
+
+          <div class="space-y-3 mt-3">
+            <div>
+              <label for="cloud-endpoint-url" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Endpoint JSON Cloud Tambahan (Opsional)
+              </label>
+              <input
+                id="cloud-endpoint-url"
+                type="url"
+                placeholder="Kosongkan jika memakai Cloud bawaan"
+                class="w-full px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan"
+              />
+            </div>
+
+            <div>
+              <label for="cloud-write-token" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Token / API Key Endpoint Tambahan (Opsional)
+              </label>
+              <input
+                id="cloud-write-token"
+                type="password"
+                placeholder="Kosongkan jika tidak memakai endpoint eksternal"
+                class="w-full px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onclick="saveCloudSyncConfig()"
+                class="py-2 px-3 rounded-xl bg-ubIndigo hover:bg-ubRoyal text-white font-bold text-xs transition cursor-pointer"
+              >
+                Simpan &amp; Hubungkan
+              </button>
+              <button
+                type="button"
+                onclick="syncFromCloudNow(true)"
+                class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-ubIndigo font-bold text-xs border border-slate-300 transition cursor-pointer"
+              >
+                Tarik Data Cloud
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Aplikasi otomatis tersambung ke penyimpanan cloud bersama bila tersedia di lingkungan aktif, serta tetap mendukung sinkronisasi antar-tab, cadangan lokal, dan endpoint JSON tambahan.
+            </p>
+          </div>
+        </div>
+
+        <!-- Kartu Panduan Operasional -->
         <div class="bg-gradient-to-br from-ubIndigo to-ubRoyal text-white rounded-2xl p-5 sm:p-6 shadow-xs border border-ubGold/30">
           <div class="text-xs font-extrabold uppercase tracking-wider text-ubGold mb-1.5">Panduan Operasional</div>
           <h3 class="font-display font-bold text-base">Otomatisasi Status Waktu WIB</h3>
@@ -795,11 +862,12 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & DEFAULT DATA FOR RSGM UB (JL. VETERAN NO. 16A, MALANG)
+    // 1. KONSTANTA & DATA BAWAAN RSGM UB (JL. VETERAN NO. 16A, MALANG)
     // =========================================================================
     const STORAGE_KEY = 'rsgm_ub_schedules_v2';
     const TICKER_STORAGE_KEY = 'rsgm_ub_ticker_v2';
-
+    const CLOUD_CONFIG_KEY = 'rsgm_ub_cloud_config_v1';
+    const CLOUD_POLL_INTERVAL_MS = 10000;
     const SPECIALTIES_LIST = [
       'Gigi Umum & Preventif',
       'Konservasi Gigi',
@@ -977,7 +1045,7 @@
       }
     ];
 
-    // App State
+    // Status Aplikasi
     let schedules = [];
     let tickerMessages = [...DEFAULT_TICKER_MESSAGES];
     let currentView = 'display'; // 'display' | 'admin'
@@ -992,9 +1060,20 @@
     let localStorageQuotaWarned = false;
     let adminCurrentPage = 1;
     let adminPageSize = 6;
+    let cloudSyncConfig = { endpointUrl: '', writeToken: '' };
+    let cloudPollTimer = null;
+    let isCloudSyncing = false;
+    let lastSyncedSignature = '';
+    let firestoreDbInstance = null;
+    let firestoreAuthInstance = null;
+    let firestoreCurrentUser = null;
+    let firestoreDocRef = null;
+    let firestoreUnsubscribe = null;
+    let firestoreReady = false;
+    let isApplyingRemoteFirestore = false;
 
     // =========================================================================
-    // 2. ESCAPING, TOAST & CONFIRMATION MODAL HELPERS
+    // 2. FUNGSI BANTU ESCAPE, AVATAR DOKTER, TOAST & MODAL KONFIRMASI
     // =========================================================================
     function escapeHtml(value = '') {
       return String(value)
@@ -1003,6 +1082,99 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function getInitialsFromName(name = '') {
+      const cleaned = String(name || '')
+        .replace(/\b(drg?|dr|sp\.[a-z0-9]+|m\.kes|m\.m|ph\.d|prof\.?)\b/gi, ' ')
+        .replace(/[^a-zA-Z\s]/g, ' ')
+        .trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'DR';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function generateDoctorPortraitDataUrl(doctorName = '', poliklinik = '') {
+      const initials = getInitialsFromName(doctorName);
+      const specText = String(poliklinik || 'RSGM UB').slice(0, 28);
+      const palettes = [
+        { bgTop: '#1B2358', bgBot: '#0284C7', accent: '#EAB308' },
+        { bgTop: '#12183E', bgBot: '#1D4ED8', accent: '#F59E0B' },
+        { bgTop: '#1E3A8A', bgBot: '#0EA5E9', accent: '#FACC15' },
+        { bgTop: '#1B2358', bgBot: '#0369A1', accent: '#EAB308' }
+      ];
+      let hash = 0;
+      const seed = `${doctorName}|${poliklinik}`;
+      for (let i = 0; i < seed.length; i++) {
+        hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+      }
+      const pal = palettes[hash % palettes.length];
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${pal.bgTop}" />
+              <stop offset="100%" stop-color="${pal.bgBot}" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="400" fill="url(#bg)" />
+          <circle cx="160" cy="138" r="56" fill="#FFFFFF" fill-opacity="0.18" stroke="${pal.accent}" stroke-width="3" />
+          <circle cx="160" cy="122" r="24" fill="#F8FAFC" />
+          <path d="M116 176c6-20 23-32 44-32s38 12 44 32" fill="#F8FAFC" />
+          <rect x="44" y="216" width="232" height="140" rx="20" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.22" />
+          <text x="160" y="274" text-anchor="middle" fill="${pal.accent}" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="38" font-weight="800" letter-spacing="2">${escapeHtml(initials)}</text>
+          <text x="160" y="308" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">${escapeHtml(specText)}</text>
+          <text x="160" y="334" text-anchor="middle" fill="#BAE6FD" font-family="Inter, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">RSGM UB MALANG</text>
+        </svg>
+      `.trim();
+
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function renderDoctorAvatarHtml(doc = {}, sizeClass = 'w-14 h-14', variant = 'card') {
+      const doctorName = String(doc.doctorName || 'Dokter RSGM UB');
+      const poliklinik = String(doc.poliklinik || '');
+      const fallbackUrl = generateDoctorPortraitDataUrl(doctorName, poliklinik);
+      const rawPhoto = String(doc.photoUrl || '').trim();
+      const isSafeUrl =
+        rawPhoto.startsWith('data:image/') ||
+        rawPhoto.startsWith('https://') ||
+        rawPhoto.startsWith('http://') ||
+        rawPhoto.startsWith('blob:');
+      const imgSrc = isSafeUrl ? rawPhoto : fallbackUrl;
+
+      const frameClass =
+        variant === 'card'
+          ? 'doctor-portrait-frame relative overflow-hidden shrink-0 border-r border-slate-200/80'
+          : 'doctor-portrait-frame relative rounded-xl overflow-hidden shrink-0 border border-slate-200';
+
+      return `
+        <div class="${frameClass} ${sizeClass}">
+          <img
+            src="${escapeHtml(imgSrc)}"
+            alt="${escapeHtml(doctorName)}"
+            loading="lazy"
+            onerror="if(this.dataset.fbApplied!=='1'){this.dataset.fbApplied='1';this.src=this.dataset.fallback;}else{this.style.display='none';}"
+            data-fallback="${escapeHtml(fallbackUrl)}"
+            class="w-full h-full object-cover object-top block"
+          />
+        </div>
+      `;
+    }
+
+    function handleHeaderLogoError(imgEl) {
+      if (!imgEl || imgEl.dataset.logoFallbackApplied === '1') return;
+      imgEl.dataset.logoFallbackApplied = '1';
+      const fallbackSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="180" height="72" viewBox="0 0 180 72">
+          <rect width="180" height="72" rx="12" fill="#12183E" stroke="#EAB308" stroke-width="2" />
+          <text x="90" y="32" text-anchor="middle" fill="#EAB308" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="16" font-weight="800">RSGM UB</text>
+          <text x="90" y="51" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="600">UNIVERSITAS BRAWIJAYA</text>
+        </svg>
+      `.trim();
+      imgEl.src = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(fallbackSvg)}`;
     }
 
     function showToast(message, type = 'info') {
@@ -1062,165 +1234,411 @@
     }
 
     // =========================================================================
-    // 3. DOCTOR PORTRAIT GENERATOR (UNIQUE SVG PORTRAIT + IMAGE + INITIALS)
+    // 4. PENYIMPANAN LOKAL, SINKRONISASI CLOUD & INISIALISASI
     // =========================================================================
-    function getDoctorInitials(name = '') {
-      const cleaned = name
-        .replace(/^(drg\.|dr\.|prof\.|sp\.\w+)/gi, '')
-        .replace(/,/g, ' ')
-        .trim();
-      const parts = cleaned.split(/\s+/).filter(Boolean);
-      if (parts.length === 0) return 'DRG';
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    function getDataSignature() {
+      return JSON.stringify({ schedules, tickerMessages });
     }
 
-    function hashString(str = '') {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+    function updateCloudBadge(statusText, tone = 'local') {
+      const labelEl = document.getElementById('cloud-sync-label');
+      const dotEl = document.getElementById('cloud-sync-dot');
+      const pillEl = document.getElementById('cloud-mode-pill');
+
+      if (labelEl) labelEl.textContent = statusText;
+      if (dotEl) {
+        if (tone === 'live') dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulseGlow';
+        else if (tone === 'syncing') dotEl.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+        else if (tone === 'error') dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
+        else dotEl.className = 'w-2 h-2 rounded-full bg-amber-300';
       }
-      return Math.abs(h);
-    }
-
-    function generateDoctorPortraitDataUrl(doctorName = '', poliklinik = '') {
-      const seed = hashString(`${doctorName}|${poliklinik}`);
-      const skinTones = ['#F5CBA7', '#E5B892', '#D49E75', '#F1C29B'];
-      const hairTones = ['#1E1B2E', '#2C221E', '#3D2B1F', '#4A3728'];
-      const coatAccents = ['#1B2358', '#0284C7', '#233075', '#0E7490'];
-      const bgGradients = [
-        ['#E0F2FE', '#DBEAFE'],
-        ['#EEF2FF', '#E0F2FE'],
-        ['#FEF9C3', '#E0F2FE'],
-        ['#E0E7FF', '#F0F9FF']
-      ];
-
-      const skin = skinTones[seed % skinTones.length];
-      const hair = hairTones[(seed >> 3) % hairTones.length];
-      const accent = coatAccents[(seed >> 5) % coatAccents.length];
-      const [bgA, bgB] = bgGradients[(seed >> 7) % bgGradients.length];
-      const isFemaleStyle = /\b(ratna|ayu|nadia|citra|sofia|nabila|putri|dewi|sri|indah|maya|fitri)\b/i.test(
-        doctorName
-      );
-
-      const hairSvg = isFemaleStyle
-        ? `<path d="M34 46 C34 24, 66 24, 66 46 C68 58, 65 66, 62 68 L38 68 C35 66, 32 58, 34 46 Z" fill="${hair}"/>`
-        : `<path d="M35 44 C35 25, 65 25, 65 44 C65 37, 35 37, 35 44 Z" fill="${hair}"/>`;
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bgA}"/>
-            <stop offset="100%" stop-color="${bgB}"/>
-          </linearGradient>
-        </defs>
-        <rect width="100" height="100" rx="18" fill="url(#bg)"/>
-        <circle cx="82" cy="18" r="14" fill="#EAB308" fill-opacity="0.22"/>
-        ${hairSvg}
-        <path d="M18 100 C20 77, 34 69, 50 69 C66 69, 80 77, 82 100 Z" fill="#FFFFFF"/>
-        <path d="M41 69 L50 86 L59 69" fill="none" stroke="${accent}" stroke-width="3.2" stroke-linejoin="round"/>
-        <path d="M22 100 C24 83, 33 75, 42 72 L45 100 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-        <path d="M78 100 C76 83, 67 75, 58 72 L55 100 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-        <circle cx="64" cy="84" r="3.5" fill="#EAB308"/>
-        <rect x="44" y="58" width="12" height="13" rx="5" fill="${skin}"/>
-        <ellipse cx="50" cy="46" rx="14.5" ry="16.5" fill="${skin}"/>
-        <circle cx="44.5" cy="45" r="1.8" fill="#1E293B"/>
-        <circle cx="55.5" cy="45" r="1.8" fill="#1E293B"/>
-        <path d="M46.5 53 Q50 56.5 53.5 53" fill="none" stroke="#9A5B47" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>`;
-
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function renderDoctorAvatarHtml(doc, sizeClasses = 'w-16 h-16', variant = 'card') {
-      const initials = getDoctorInitials(doc.doctorName);
-      const customUrl = (doc.photoUrl || '').trim();
-      const portraitSrc = customUrl || generateDoctorPortraitDataUrl(doc.doctorName, doc.poliklinik);
-      const fallbackSrc = generateDoctorPortraitDataUrl(doc.doctorName, doc.poliklinik);
-
-      const frameStyle =
-        variant === 'card'
-          ? 'rounded-none border-0 ring-0'
-          : 'rounded-2xl ring-1 ring-ubGold/60 border border-sky-200/80';
-
-      return `
-        <div class="doctor-portrait-frame relative ${sizeClasses} ${frameStyle} overflow-hidden shrink-0 flex items-center justify-center group">
-          <img
-            src="${escapeHtml(portraitSrc)}"
-            alt="Foto ${escapeHtml(doc.doctorName)}"
-            data-fallback="${escapeHtml(fallbackSrc)}"
-            data-initials="${escapeHtml(initials)}"
-            onerror="handleAvatarError(this)"
-            class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-          ${
-            variant === 'card'
-              ? `<span class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-ubIndigo/30 to-transparent"></span>`
-              : ''
-          }
-        </div>
-      `;
-    }
-
-    function handleAvatarError(imgEl) {
-      if (!imgEl) return;
-      const fallback = imgEl.getAttribute('data-fallback');
-      if (fallback && imgEl.src !== fallback) {
-        imgEl.src = fallback;
-        return;
-      }
-      const initials = imgEl.getAttribute('data-initials') || 'DRG';
-      const parent = imgEl.parentElement;
-      if (parent) {
-        parent.innerHTML = `<span class="font-display font-extrabold text-sm text-ubIndigo">${escapeHtml(initials)}</span>`;
-      }
-    }
-
-    function handleHeaderLogoError(imgEl) {
-      if (!imgEl) return;
-      const parent = imgEl.parentElement;
-      if (parent) {
-        parent.innerHTML = `<span class="font-display font-extrabold text-xl text-ubIndigo">UB</span>`;
-      }
-    }
-
-    // =========================================================================
-    // 4. STORAGE & INITIALIZATION
-    // =========================================================================
-    function loadSchedules({ showToastOnSync = false } = {}) {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          schedules = [...DEFAULT_SCHEDULES];
-          saveSchedules({ notifyDisplay: false });
+      if (pillEl) {
+        if (tone === 'live' || tone === 'syncing') {
+          pillEl.textContent = 'Cloud Aktif';
+          pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        } else if (tone === 'error') {
+          pillEl.textContent = 'Cloud Gangguan';
+          pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800';
         } else {
+          pillEl.textContent = 'Mode Lokal';
+          pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-ubCyanDark';
+        }
+      }
+    }
+
+    function loadCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (raw) {
           const parsed = JSON.parse(raw);
-          schedules = Array.isArray(parsed) ? parsed : [...DEFAULT_SCHEDULES];
+          cloudSyncConfig = {
+            endpointUrl: String(parsed?.endpointUrl || '').trim(),
+            writeToken: String(parsed?.writeToken || '').trim()
+          };
         }
       } catch (err) {
-        console.error('Gagal memuat jadwal:', err);
-        schedules = [...DEFAULT_SCHEDULES];
-        showToast('Data awal dimuat karena penyimpanan lokal tidak dapat dibaca.', 'warning');
+        console.error('Gagal memuat konfigurasi cloud:', err);
       }
+
+      const urlInput = document.getElementById('cloud-endpoint-url');
+      const tokenInput = document.getElementById('cloud-write-token');
+      if (urlInput) urlInput.value = cloudSyncConfig.endpointUrl;
+      if (tokenInput) tokenInput.value = cloudSyncConfig.writeToken;
+
+      if (cloudSyncConfig.endpointUrl) {
+        updateCloudBadge('Cloud: Terhubung', 'live');
+      } else if (firestoreReady) {
+        updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+      } else {
+        updateCloudBadge('Lokal Saja', 'local');
+      }
+    }
+
+    function saveCloudSyncConfig() {
+      const urlInput = document.getElementById('cloud-endpoint-url');
+      const tokenInput = document.getElementById('cloud-write-token');
+      const endpointUrl = String(urlInput?.value || '').trim();
+      const writeToken = String(tokenInput?.value || '').trim();
+
+      cloudSyncConfig = { endpointUrl, writeToken };
+      try {
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudSyncConfig));
+      } catch (err) {
+        console.error('Gagal menyimpan konfigurasi cloud:', err);
+      }
+
+      setupCloudPolling();
+      if (endpointUrl) {
+        updateCloudBadge('Cloud: Menyinkronkan...', 'syncing');
+        pushSchedulesToCloud({ silent: false }).then((pushed) => {
+          if (!pushed) {
+            syncFromCloudNow(true);
+          }
+        });
+      } else if (firestoreReady) {
+        updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+        pushSchedulesToFirestore({ silent: false });
+        showToast('Memakai sinkronisasi cloud real-time bawaan.', 'info');
+      } else {
+        updateCloudBadge('Lokal Saja', 'local');
+        showToast('Endpoint tambahan dikosongkan; aplikasi memakai penyimpanan lokal.', 'info');
+      }
+    }
+
+    function normalizeImportedScheduleList(rawList) {
+      return rawList
+        .map((item, idx) => ({
+          id: String(item.id || `ub-cld-${Date.now()}-${idx}`),
+          doctorName: String(item.doctorName || '').trim(),
+          poliklinik: String(item.poliklinik || SPECIALTIES_LIST[0]).trim(),
+          room: normalizeRoomOption(item.room),
+          day: DAYS_ORDER.includes(item.day) ? item.day : 'Senin',
+          startTime: String(item.startTime || '08:00'),
+          endTime: String(item.endTime || '12:00'),
+          status: STATUS_CYCLE.includes(item.status) ? item.status : 'Terjadwal',
+          photoUrl: String(item.photoUrl || ''),
+          notes: String(item.notes || '')
+        }))
+        .filter((item) => item.doctorName && item.room);
+    }
+
+    function buildCloudHeaders(includeJson = false) {
+      const headers = {};
+      if (includeJson) {
+        headers['Content-Type'] = 'application/json';
+      }
+      if (cloudSyncConfig.writeToken) {
+        headers['Authorization'] = `Bearer ${cloudSyncConfig.writeToken}`;
+        headers['X-Sync-Token'] = cloudSyncConfig.writeToken;
+      }
+      return headers;
+    }
+
+    async function pushSchedulesToCloud({ silent = true } = {}) {
+      if (!cloudSyncConfig.endpointUrl) return false;
+      if (isCloudSyncing) return false;
+
+      isCloudSyncing = true;
+      updateCloudBadge('Cloud: Mengirim...', 'syncing');
 
       try {
-        const rawTicker = localStorage.getItem(TICKER_STORAGE_KEY);
-        if (rawTicker) {
-          const parsedTicker = JSON.parse(rawTicker);
-          if (Array.isArray(parsedTicker) && parsedTicker.length > 0) {
-            tickerMessages = parsedTicker;
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          hospital: 'RSGM Universitas Brawijaya',
+          schedules,
+          tickerMessages
+        };
+        const response = await fetch(cloudSyncConfig.endpointUrl, {
+          method: 'PUT',
+          headers: buildCloudHeaders(true),
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        lastSyncedSignature = getDataSignature();
+        updateCloudBadge('Cloud: Tersinkron', 'live');
+        if (!silent) {
+          showToast('Perubahan jadwal berhasil dikirim ke cloud.', 'success');
+        }
+        return true;
+      } catch (err) {
+        console.warn('Gagal mengirim ke cloud:', err);
+        updateCloudBadge('Cloud: Gagal Kirim', 'error');
+        if (!silent) {
+          showToast('Gagal mengirim ke endpoint cloud; data tetap aman di perangkat ini.', 'warning');
+        }
+        return false;
+      } finally {
+        isCloudSyncing = false;
+      }
+    }
+
+    async function syncFromCloudNow(showFeedback = false) {
+      if (!cloudSyncConfig.endpointUrl) {
+        if (firestoreReady && firestoreDocRef && firestoreCurrentUser) {
+          try {
+            const { getDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+            const snap = await getDoc(firestoreDocRef);
+            if (snap.exists()) {
+              applyRemoteCloudPayload(snap.data(), { showToastOnChange: true, silentNoChange: !showFeedback });
+              updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+              return true;
+            }
+          } catch (err) {
+            console.warn('Gagal mengambil data dari cloud bawaan:', err);
           }
         }
-      } catch (err) {
-        console.error('Gagal memuat pengumuman ticker:', err);
+        if (showFeedback) {
+          showToast('Cloud bawaan aktif otomatis saat terhubung; isi URL jika ingin memakai endpoint tambahan.', 'info');
+        }
+        return false;
       }
 
-      renderTicker();
-      syncTickerEditor();
+      if (isCloudSyncing) return false;
+      isCloudSyncing = true;
+      updateCloudBadge('Cloud: Menarik data...', 'syncing');
 
-      if (showToastOnSync) {
-        showToast('Jadwal dokter diperbarui secara real-time.', 'info');
+      try {
+        const response = await fetch(cloudSyncConfig.endpointUrl, {
+          method: 'GET',
+          headers: buildCloudHeaders(false),
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const remoteData = await response.json();
+        const changed = applyRemoteCloudPayload(remoteData, {
+          showToastOnChange: true,
+          silentNoChange: !showFeedback
+        });
+        updateCloudBadge('Cloud: Tersinkron', 'live');
+        return changed;
+      } catch (err) {
+        console.warn('Gagal mengambil data dari cloud:', err);
+        updateCloudBadge('Cloud: Gagal Tarik', 'error');
+        if (showFeedback) {
+          showToast('Gagal mengambil data dari endpoint cloud.', 'warning');
+        }
+        return false;
+      } finally {
+        isCloudSyncing = false;
+      }
+    }
+
+    function setupCloudPolling() {
+      if (cloudPollTimer) {
+        clearInterval(cloudPollTimer);
+        cloudPollTimer = null;
+      }
+      if (!cloudSyncConfig.endpointUrl) return;
+
+      cloudPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          syncFromCloudNow(false);
+        }
+      }, CLOUD_POLL_INTERVAL_MS);
+    }
+
+    function applyRemoteCloudPayload(remoteRecord, { showToastOnChange = true, silentNoChange = true } = {}) {
+      if (!remoteRecord || typeof remoteRecord !== 'object') return false;
+
+      const remoteSchedulesRaw = Array.isArray(remoteRecord)
+        ? remoteRecord
+        : Array.isArray(remoteRecord.schedules)
+        ? remoteRecord.schedules
+        : null;
+
+      if (!remoteSchedulesRaw) return false;
+
+      const normalizedRemoteSchedules = normalizeImportedScheduleList(remoteSchedulesRaw);
+      const remoteTickerRaw = Array.isArray(remoteRecord.tickerMessages)
+        ? remoteRecord.tickerMessages.map((m) => String(m).trim()).filter(Boolean)
+        : null;
+
+      const nextTickers =
+        remoteTickerRaw && remoteTickerRaw.length > 0 ? remoteTickerRaw : tickerMessages;
+      const incomingSig = JSON.stringify({
+        schedules: normalizedRemoteSchedules,
+        tickerMessages: nextTickers
+      });
+
+      const hasChanges = incomingSig !== getDataSignature();
+      if (hasChanges) {
+        isApplyingRemoteFirestore = true;
+        try {
+          schedules = normalizedRemoteSchedules;
+          if (remoteTickerRaw && remoteTickerRaw.length > 0) {
+            tickerMessages = remoteTickerRaw;
+            try {
+              localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+            } catch (err) {
+              console.error(err);
+            }
+            renderTicker();
+            syncTickerEditor();
+          }
+
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules));
+          } catch (err) {
+            console.error(err);
+          }
+
+          if (currentView === 'display') {
+            renderDisplayView({ preserveScroll: true });
+          } else {
+            renderAdminTable();
+          }
+          if (showToastOnChange) {
+            showToast('Data jadwal terbaru berhasil dimuat dari cloud.', 'info');
+          }
+        } finally {
+          isApplyingRemoteFirestore = false;
+        }
+      } else if (!silentNoChange) {
+        showToast('Data sudah paling baru dari cloud.', 'success');
+      }
+
+      lastSyncedSignature = getDataSignature();
+      return hasChanges;
+    }
+
+    async function pushSchedulesToFirestore({ silent = true } = {}) {
+      if (isApplyingRemoteFirestore) return false;
+      if (!firestoreReady || !firestoreDocRef || !firestoreCurrentUser) return false;
+
+      try {
+        const { setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        await setDoc(
+          firestoreDocRef,
+          {
+            updatedAt: new Date().toISOString(),
+            updatedBy: firestoreCurrentUser.uid,
+            hospital: 'RSGM Universitas Brawijaya',
+            schedules,
+            tickerMessages
+          },
+          { merge: true }
+        );
+        lastSyncedSignature = getDataSignature();
+        updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+        if (!silent) {
+          showToast('Data tersinkronisasi ke cloud real-time.', 'success');
+        }
+        return true;
+      } catch (err) {
+        console.warn('Gagal mengirim perubahan ke cloud bawaan:', err);
+        updateCloudBadge('Cloud: Gangguan Kirim', 'error');
+        return false;
+      }
+    }
+
+    async function initBuiltInCloudSync() {
+      try {
+        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
+        if (!rawConfig) {
+          updateCloudBadge('Lokal Saja', 'local');
+          return;
+        }
+
+        const parsedConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+        if (!parsedConfig || !parsedConfig.apiKey) {
+          updateCloudBadge('Lokal Saja', 'local');
+          return;
+        }
+
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rsgm-ub-jadwal-dokter';
+        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+
+        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, onSnapshot, setDoc }] =
+          await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+
+        const app = initializeApp(parsedConfig);
+        firestoreAuthInstance = getAuth(app);
+        firestoreDbInstance = getFirestore(app);
+
+        if (initialToken) {
+          await signInWithCustomToken(firestoreAuthInstance, initialToken);
+        } else {
+          await signInAnonymously(firestoreAuthInstance);
+        }
+
+        firestoreCurrentUser = firestoreAuthInstance.currentUser;
+        if (!firestoreCurrentUser) return;
+
+        firestoreDocRef = doc(
+          firestoreDbInstance,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'rsgm_ub_schedules',
+          'main_board'
+        );
+        firestoreReady = true;
+        updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+
+        if (firestoreUnsubscribe) {
+          firestoreUnsubscribe();
+          firestoreUnsubscribe = null;
+        }
+
+        firestoreUnsubscribe = onSnapshot(
+          firestoreDocRef,
+          (snapshot) => {
+            if (!snapshot.exists()) {
+              setDoc(firestoreDocRef, {
+                updatedAt: new Date().toISOString(),
+                updatedBy: firestoreCurrentUser.uid,
+                hospital: 'RSGM Universitas Brawijaya',
+                schedules,
+                tickerMessages
+              }).catch((err) => console.warn('Gagal menginisialisasi dokumen cloud:', err));
+              return;
+            }
+            applyRemoteCloudPayload(snapshot.data(), { showToastOnChange: true, silentNoChange: true });
+            updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+          },
+          (error) => {
+            console.warn('Error listener real-time cloud:', error);
+            updateCloudBadge('Cloud: Terputus', 'error');
+          }
+        );
+      } catch (err) {
+        console.warn('Cloud bawaan tidak tersedia di lingkungan ini:', err);
+        if (!cloudSyncConfig.endpointUrl) {
+          updateCloudBadge('Lokal Saja', 'local');
+        }
       }
     }
 
@@ -1232,7 +1650,6 @@
         localStorageQuotaWarned = false;
       } catch (err) {
         console.error('Gagal menyimpan jadwal ke localStorage:', err);
-        // Coba simpan tanpa foto data URL yang berukuran besar bila kuota penuh
         try {
           const compactSchedules = schedules.map((item) => {
             const url = String(item.photoUrl || '');
@@ -1262,6 +1679,14 @@
       if (notifyDisplay && currentView === 'display') {
         renderDisplayView({ preserveScroll: true });
       }
+      if (getDataSignature() !== lastSyncedSignature) {
+        if (firestoreReady && !isApplyingRemoteFirestore) {
+          pushSchedulesToFirestore({ silent: true });
+        }
+        if (cloudSyncConfig.endpointUrl) {
+          pushSchedulesToCloud({ silent: true });
+        }
+      }
       return savedToStorage;
     }
 
@@ -1287,6 +1712,12 @@
       if (currentView === 'display') {
         renderDisplayView({ preserveScroll: true });
       }
+      if (firestoreReady && !isApplyingRemoteFirestore) {
+        pushSchedulesToFirestore({ silent: true });
+      }
+      if (cloudSyncConfig.endpointUrl) {
+        pushSchedulesToCloud({ silent: true });
+      }
       showToast('Teks pengumuman ticker Front Office diperbarui.', 'success');
     }
 
@@ -1306,6 +1737,51 @@
       track.innerHTML = `<div class="inline-flex items-center shrink-0">${singleSetHtml}</div><div class="inline-flex items-center shrink-0" aria-hidden="true">${singleSetHtml}</div>`;
     }
 
+    function loadSchedules({ showToastOnSync = false } = {}) {
+      let loadedSchedules = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : parsed?.schedules;
+          if (Array.isArray(list)) {
+            loadedSchedules = normalizeImportedScheduleList(list);
+          }
+        }
+      } catch (err) {
+        console.error('Gagal memuat jadwal dari localStorage:', err);
+      }
+
+      schedules =
+        loadedSchedules && loadedSchedules.length > 0
+          ? loadedSchedules
+          : DEFAULT_SCHEDULES.map((item) => ({ ...item }));
+
+      try {
+        const rawTicker = localStorage.getItem(TICKER_STORAGE_KEY);
+        if (rawTicker) {
+          const parsedTicker = JSON.parse(rawTicker);
+          if (Array.isArray(parsedTicker) && parsedTicker.length > 0) {
+            tickerMessages = parsedTicker.map((m) => String(m).trim()).filter(Boolean);
+          }
+        }
+      } catch (err) {
+        console.error('Gagal memuat ticker dari localStorage:', err);
+      }
+
+      if (!Array.isArray(tickerMessages) || tickerMessages.length === 0) {
+        tickerMessages = [...DEFAULT_TICKER_MESSAGES];
+      }
+
+      lastSyncedSignature = getDataSignature();
+      renderTicker();
+      syncTickerEditor();
+
+      if (showToastOnSync) {
+        showToast('Perubahan jadwal tersinkronisasi antar-tab.', 'info');
+      }
+    }
+
     function populateSpecialtyDropdowns() {
       const displayPoli = document.getElementById('display-poli-filter');
       const adminPoli = document.getElementById('admin-poli-filter');
@@ -1321,7 +1797,7 @@
     }
 
     // =========================================================================
-    // 5. CLOCK, AUTO-START PRACTICE & DATE HELPERS
+    // 5. JAM WIB, EVALUASI OTOMATIS STATUS & FORMAT TANGGAL
     // =========================================================================
     function getIndonesianDayName(dateObj = new Date()) {
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -1361,7 +1837,6 @@
       return `${dayName}, ${dayNum} ${monthName} ${year}`;
     }
 
-    // Otomatis mengubah status jadwal sesuai jam praktik aktif (Terjadwal -> Sedang Pelayanan -> Selesai)
     function evaluateLivePracticeStatus(now = new Date()) {
       const todayName = getIndonesianDayName(now);
       const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -1374,13 +1849,11 @@
         const endMin = parseTimeToMinutes(item.endTime);
         if (startMin === null || endMin === null) return item;
 
-        // Jika waktu saat ini sudah mencapai atau melewati jam selesai praktik
         if (currentMinutes >= endMin && (item.status === 'Sedang Pelayanan' || item.status === 'Terjadwal')) {
           finishedCount += 1;
           return { ...item, status: 'Selesai' };
         }
 
-        // Jika waktu saat ini berada di dalam rentang jam praktik
         if (item.status === 'Terjadwal' && currentMinutes >= startMin && currentMinutes < endMin) {
           startedCount += 1;
           return { ...item, status: 'Sedang Pelayanan' };
@@ -1433,7 +1906,7 @@
     }
 
     // =========================================================================
-    // 6. NAVIGATION, TABS & TV KIOSK CONTROLS
+    // 6. NAVIGASI, TAB & KONTROL MODE TV
     // =========================================================================
     function switchView(viewName) {
       currentView = viewName === 'admin' ? 'admin' : 'display';
@@ -1636,7 +2109,7 @@
     }
 
     // =========================================================================
-    // 7. FRONT OFFICE 16:9 DISPLAY RENDERING
+    // 7. PERENDERAN DISPLAY 16:9 FRONT OFFICE
     // =========================================================================
     function getStatusBadgeHtml(status, large = false) {
       const sizeClass = large ? 'px-2.5 py-1 text-xs' : 'px-2.5 py-0.5 text-[11px]';
@@ -1999,7 +2472,7 @@
     }
 
     // =========================================================================
-    // 8. ADMIN FORM, PHOTO UPLOAD, TABLE & JSON IMPORT/EXPORT
+    // 8. FORM ADMIN, UNGGAH FOTO, TABEL & IMPOR/EKSPOR JSON
     // =========================================================================
     function refreshPhotoPreview() {
       const previewEl = document.getElementById('admin-photo-preview');
@@ -2032,7 +2505,6 @@
         const img = new Image();
         img.onload = () => {
           try {
-            // Kompres & sesuaikan ukuran foto agar hemat ruang localStorage
             const maxDim = 320;
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
@@ -2552,7 +3024,7 @@
     }
 
     // =========================================================================
-    // 9. BOOTSTRAP APPLICATION & REAL-TIME SYNC LISTENERS
+    // 9. INISIALISASI APLIKASI & LISTENER SINKRONISASI REAL-TIME
     // =========================================================================
     function initAppOnce() {
       if (window.__rsgmAppInitialized) return;
@@ -2560,12 +3032,18 @@
 
       populateSpecialtyDropdowns();
       loadSchedules();
+      loadCloudConfig();
+      initBuiltInCloudSync();
       evaluateLivePracticeStatus(new Date());
       updateClock();
       setInterval(updateClock, 1000);
       renderDisplayView();
       renderAdminTable();
       refreshPhotoPreview();
+      setupCloudPolling();
+      if (cloudSyncConfig.endpointUrl) {
+        syncFromCloudNow(false);
+      }
 
       if (window.location.hash.toLowerCase() === '#admin') {
         switchView('admin');
@@ -2580,7 +3058,6 @@
       }
     }
 
-    // Sinkronisasi langsung antar-tab saat admin mengubah jadwal atau pengumuman
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY) {
         loadSchedules({ showToastOnSync: true });
@@ -2613,7 +3090,12 @@
       }
     });
 
-    // Shortcut Alt + A untuk membuka Halaman Admin saat dibutuhkan
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cloudSyncConfig.endpointUrl) {
+        syncFromCloudNow(false);
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const scheduleModal = document.getElementById('schedule-modal');
