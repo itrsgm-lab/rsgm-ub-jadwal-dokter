@@ -927,6 +927,7 @@
     let autoRotateInterval = null;
     let autoScrollResetTimer = null;
     let lastClockMinuteKey = '';
+    let localStorageQuotaWarned = false;
 
     // =========================================================================
     // 2. ESCAPING, TOAST & CONFIRMATION MODAL HELPERS
@@ -1160,15 +1161,44 @@
     }
 
     function saveSchedules({ notifyDisplay = true } = {}) {
+      let savedToStorage = false;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules));
-        if (notifyDisplay && currentView === 'display') {
-          renderDisplayView({ preserveScroll: true });
-        }
+        savedToStorage = true;
+        localStorageQuotaWarned = false;
       } catch (err) {
-        console.error('Gagal menyimpan jadwal:', err);
-        showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+        console.error('Gagal menyimpan jadwal ke localStorage:', err);
+        // Coba simpan tanpa foto data URL yang berukuran besar bila kuota penuh
+        try {
+          const compactSchedules = schedules.map((item) => {
+            const url = String(item.photoUrl || '');
+            return url.startsWith('data:') ? { ...item, photoUrl: '' } : item;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(compactSchedules));
+          savedToStorage = true;
+          if (!localStorageQuotaWarned) {
+            localStorageQuotaWarned = true;
+            showToast(
+              'Kuota penyimpanan browser penuh: foto unggahan besar dilewati, namun perubahan jadwal tetap tersimpan.',
+              'warning'
+            );
+          }
+        } catch (fallbackErr) {
+          console.error('Fallback penyimpanan lokal juga gagal:', fallbackErr);
+          if (!localStorageQuotaWarned) {
+            localStorageQuotaWarned = true;
+            showToast(
+              'Penyimpanan lokal browser penuh/dibatasi. Perubahan aktif di sesi ini; gunakan Ekspor JSON untuk mencadangkan.',
+              'warning'
+            );
+          }
+        }
       }
+
+      if (notifyDisplay && currentView === 'display') {
+        renderDisplayView({ preserveScroll: true });
+      }
+      return savedToStorage;
     }
 
     function saveTickerAnnouncements() {
@@ -1901,11 +1931,48 @@
 
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = String(reader.result || '');
-        document.getElementById('doctor-photo-data').value = dataUrl;
-        document.getElementById('doctor-photo-url').value = '';
-        refreshPhotoPreview();
-        showToast('Foto dokter berhasil dimuat ke form.', 'success');
+        const rawDataUrl = String(reader.result || '');
+        const img = new Image();
+        img.onload = () => {
+          try {
+            // Kompres & sesuaikan ukuran foto agar hemat ruang localStorage
+            const maxDim = 320;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, width);
+            canvas.height = Math.max(1, height);
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const compressedUrl = canvas.toDataURL('image/jpeg', 0.78);
+              document.getElementById('doctor-photo-data').value = compressedUrl;
+            } else {
+              document.getElementById('doctor-photo-data').value = rawDataUrl;
+            }
+          } catch (compressErr) {
+            console.warn('Kompresi foto dilewati, memakai hasil unggah:', compressErr);
+            document.getElementById('doctor-photo-data').value = rawDataUrl;
+          }
+          document.getElementById('doctor-photo-url').value = '';
+          refreshPhotoPreview();
+          showToast('Foto dokter berhasil dimuat ke form.', 'success');
+        };
+        img.onerror = () => {
+          document.getElementById('doctor-photo-data').value = rawDataUrl;
+          document.getElementById('doctor-photo-url').value = '';
+          refreshPhotoPreview();
+          showToast('Foto dokter berhasil dimuat ke form.', 'success');
+        };
+        img.src = rawDataUrl;
       };
       reader.readAsDataURL(file);
     }
@@ -1979,10 +2046,12 @@
             ? { ...item, doctorName, poliklinik, day, room, startTime, endTime, status, photoUrl, notes }
             : item
         );
-        saveSchedules({ notifyDisplay: true });
+        const savedOk = saveSchedules({ notifyDisplay: true });
         renderAdminTable();
         resetForm();
-        showToast('Jadwal dokter berhasil diperbarui.', 'success');
+        if (savedOk) {
+          showToast('Jadwal dokter berhasil diperbarui.', 'success');
+        }
       } else {
         const newSchedule = {
           id: `ub-sch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1997,10 +2066,12 @@
           notes
         };
         schedules.unshift(newSchedule);
-        saveSchedules({ notifyDisplay: true });
+        const savedOk = saveSchedules({ notifyDisplay: true });
         renderAdminTable();
         resetForm();
-        showToast('Jadwal dokter baru berhasil ditambahkan.', 'success');
+        if (savedOk) {
+          showToast('Jadwal dokter baru berhasil ditambahkan.', 'success');
+        }
       }
     }
 
