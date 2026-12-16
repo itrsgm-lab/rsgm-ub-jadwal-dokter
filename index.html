@@ -49,7 +49,6 @@
   </script>
 
   <style>
-    /* Pengaturan scrollbar dan utilitas tampilan */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -65,7 +64,6 @@
       background: rgba(27, 35, 88, 0.45);
     }
 
-    /* Jeda teks berjalan saat kursor diarahkan */
     .ticker-wrapper:hover .ticker-track {
       animation-play-state: paused;
     }
@@ -86,13 +84,11 @@
       animation: rsgmTickerMarquee 32s linear infinite;
     }
 
-    /* Pola latar belakang halus */
     .ub-pattern {
       background-image: radial-gradient(rgba(234, 179, 8, 0.16) 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
-    /* Pembingkaian layar display terkunci tinggi viewport agar hanya area jadwal yang menggulir */
     #view-display {
       height: 100dvh;
       max-height: 100dvh;
@@ -114,7 +110,6 @@
       scroll-behavior: auto;
     }
 
-    /* Bingkai foto dokter */
     .doctor-portrait-frame {
       background: linear-gradient(155deg, #f8fafc 0%, #e0f2fe 55%, #fef9c3 135%);
       box-shadow: inset 0 0 0 1px rgba(27, 35, 88, 0.08);
@@ -184,7 +179,6 @@
         <input type="hidden" id="doctor-photo-data" value="" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Nama & Gelar Dokter -->
           <div class="sm:col-span-2">
             <label for="doctor-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Nama &amp; Gelar Dokter <span class="text-rose-500">*</span>
@@ -199,7 +193,6 @@
             />
           </div>
 
-          <!-- Spesialisasi / Poliklinik -->
           <div class="sm:col-span-2">
             <label for="doctor-poli" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Spesialisasi / Poliklinik <span class="text-rose-500">*</span>
@@ -212,7 +205,6 @@
             ></select>
           </div>
 
-          <!-- Hari Praktik -->
           <div>
             <label for="doctor-day" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Hari Praktik <span class="text-rose-500">*</span>
@@ -231,7 +223,6 @@
             </select>
           </div>
 
-          <!-- Ruang / Klinik -->
           <div>
             <label for="doctor-room" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Ruang / Klinik <span class="text-rose-500">*</span>
@@ -247,7 +238,6 @@
             </select>
           </div>
 
-          <!-- Jam Mulai & Jam Selesai -->
           <div>
             <label for="doctor-start" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Jam Mulai (WIB) <span class="text-rose-500">*</span>
@@ -274,7 +264,6 @@
             />
           </div>
 
-          <!-- Status Pelayanan -->
           <div class="sm:col-span-2">
             <label for="doctor-status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Status Pelayanan <span class="text-rose-500">*</span>
@@ -292,7 +281,7 @@
           </div>
         </div>
 
-        <!-- Foto Dokter (Unggah Berkas, URL Foto, atau Potret Otomatis) -->
+        <!-- Foto Dokter -->
         <div class="bg-ubSurface/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-ubIndigo">Foto Dokter</span>
@@ -306,9 +295,7 @@
           </div>
 
           <div class="flex items-center gap-3.5">
-            <div id="admin-photo-preview" class="w-16 h-16 rounded-xl overflow-hidden border-2 border-ubGold/60 bg-white shrink-0 shadow-2xs">
-              <!-- Dirender lewat JS -->
-            </div>
+            <div id="admin-photo-preview" class="w-16 h-16 rounded-xl overflow-hidden border-2 border-ubGold/60 bg-white shrink-0 shadow-2xs"></div>
             <div class="flex-1 space-y-2 min-w-0">
               <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-50 text-ubIndigo border border-slate-300 cursor-pointer transition">
                 <svg class="w-3.5 h-3.5 text-ubCyanDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -328,7 +315,6 @@
           </div>
         </div>
 
-        <!-- Catatan -->
         <div>
           <label for="doctor-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
             Catatan Layanan (Opsional)
@@ -364,7 +350,7 @@
     </div>
   </div>
 
-  <!-- Bilah Kontrol Mode TV Melayang (Tampil hanya saat Mode TV aktif) -->
+  <!-- Bilah Kontrol Mode TV Melayang -->
   <div id="kiosk-toolbar" class="fixed top-2 right-2 z-50 hidden items-center gap-1 bg-ubIndigoDark/85 hover:bg-ubIndigoDark/95 backdrop-blur-md text-white px-2 py-1 rounded-xl border border-ubGold/40 shadow-lg transition">
     <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1">TV</span>
     <button
@@ -400,11 +386,9 @@
   <!-- TAMPILAN 1: DISPLAY TV FRONT OFFICE (16:9 LANDSCAPE)                 -->
   <!-- ===================================================================== -->
   <main id="view-display" class="kiosk-16-9 flex flex-col">
-    <!-- Header Ringkas & Baris Indikator (KPI) -->
     <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
       <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-          <!-- Judul & Alamat -->
           <div class="flex items-center gap-4 min-w-0">
             <img
               id="rsgm-header-logo"
@@ -429,14 +413,9 @@
             </div>
           </div>
 
-          <!-- Jam WIB Real-Time + Ringkasan KPI -->
           <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-            <!-- Kartu Ringkasan KPI -->
-            <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <!-- Diisi otomatis lewat JS -->
-            </div>
+            <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
-            <!-- Kotak Jam Real-Time -->
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
               <div>
                 <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
@@ -462,11 +441,9 @@
       </div>
     </section>
 
-    <!-- Bilah Filter & Tab -->
     <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
       <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <!-- Pengalih Mode Tampilan -->
           <div class="inline-flex bg-ubSurface p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
             <button
               id="tab-today-btn"
@@ -490,7 +467,6 @@
             </button>
           </div>
 
-          <!-- Pencarian & Filter Poliklinik -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-2xl lg:justify-end">
             <div class="relative flex-1 min-w-[210px]">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -517,12 +493,8 @@
       </div>
     </section>
 
-    <!-- Wadah Konten Utama Display (Area Gulir Mandiri) -->
-    <section id="display-content-container" class="flex-1 min-h-0 overflow-y-auto max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 space-y-5">
-      <!-- Dirender otomatis oleh renderDisplayView() -->
-    </section>
+    <section id="display-content-container" class="flex-1 min-h-0 overflow-y-auto max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 space-y-5"></section>
 
-    <!-- Footer Pengumuman Berjalan Pasien -->
     <footer class="shrink-0 z-20 bg-ubIndigoDark text-white border-t-2 border-ubGold shadow-[0_-6px_20px_rgba(18,24,62,0.22)]">
       <div class="max-w-[1920px] mx-auto flex items-stretch overflow-hidden">
         <div class="bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs sm:text-sm px-4 py-2.5 flex items-center gap-2 shrink-0 z-10">
@@ -532,9 +504,7 @@
           <span>PENGUMUMAN RSGM UB</span>
         </div>
         <div class="ticker-wrapper flex-1 overflow-hidden flex items-center py-2.5">
-          <div id="ticker-track" class="ticker-track flex whitespace-nowrap gap-12 text-xs sm:text-sm text-slate-100 font-medium">
-            <!-- Diisi otomatis lewat JS -->
-          </div>
+          <div id="ticker-track" class="ticker-track flex whitespace-nowrap gap-12 text-xs sm:text-sm text-slate-100 font-medium"></div>
         </div>
       </div>
     </footer>
@@ -544,7 +514,6 @@
   <!-- TAMPILAN 2: PANEL ADMIN (PENGELOLAAN JADWAL DOKTER RSGM UB)          -->
   <!-- ===================================================================== -->
   <main id="view-admin" class="hidden flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Bilah Navigasi Admin & Mode TV -->
     <div class="bg-ubIndigo text-white rounded-2xl px-4 sm:px-6 py-3 mb-6 shadow-md border border-white/10 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-lg bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs flex items-center justify-center">
@@ -592,7 +561,6 @@
       </div>
     </div>
 
-    <!-- Header Admin & Tombol Aksi -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-ubIndigo/10 text-ubIndigo border border-ubIndigo/20 mb-2">
@@ -607,7 +575,6 @@
         </p>
       </div>
 
-      <!-- Bilah Tombol Utama & Data -->
       <div class="flex flex-wrap items-center gap-2">
         <button
           id="open-add-schedule-btn"
@@ -665,9 +632,7 @@
       </div>
     </div>
 
-    <!-- Grid Utama Admin (Tabel Jadwal + Pengaturan Pengumuman & Cloud) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-      <!-- Kolom Kiri / Utama: Tabel Jadwal Admin dengan Paginasi -->
       <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
@@ -726,9 +691,7 @@
                 <th class="py-3.5 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi otomatis lewat JS -->
-            </tbody>
+            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
 
@@ -737,7 +700,6 @@
           <p class="text-xs text-slate-500 mt-1">Ubah filter pencarian atau klik tombol "Tambah Jadwal Dokter" di atas.</p>
         </div>
 
-        <!-- Bilah Paginasi -->
         <div id="admin-pagination-bar" class="px-5 sm:px-6 py-3.5 bg-ubSurface/70 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
           <div class="flex items-center gap-3 text-slate-600">
             <span id="admin-pagination-info" class="font-semibold">Menampilkan 0–0 dari 0 jadwal</span>
@@ -755,15 +717,11 @@
             </label>
           </div>
 
-          <div id="admin-pagination-controls" class="flex items-center gap-1.5 flex-wrap">
-            <!-- Diisi otomatis lewat JS -->
-          </div>
+          <div id="admin-pagination-controls" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
       </div>
 
-      <!-- Kolom Kanan: Pengaturan Ticker Pengumuman, Sinkronisasi Cloud & Panduan -->
       <div class="xl:col-span-4 space-y-6">
-        <!-- Kartu Pengaturan Teks Berjalan -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -789,7 +747,6 @@
           </div>
         </div>
 
-        <!-- Kartu Konfigurasi Sinkronisasi Cloud -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2 mb-2">
             <div>
@@ -809,7 +766,7 @@
               <input
                 id="cloud-endpoint-url"
                 type="url"
-                placeholder="Kosongkan jika memakai Cloud bawaan"
+                placeholder="https://...firebasedatabase.app/rsgm_ub/jadwal.json"
                 class="w-full px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan"
               />
             </div>
@@ -821,7 +778,7 @@
               <input
                 id="cloud-write-token"
                 type="password"
-                placeholder="Kosongkan jika tidak memakai endpoint eksternal"
+                placeholder="Kosongkan jika tidak memakai token/auth"
                 class="w-full px-3 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan"
               />
             </div>
@@ -843,12 +800,11 @@
               </button>
             </div>
             <p class="text-[11px] text-slate-500 leading-relaxed">
-              Aplikasi otomatis tersambung ke penyimpanan cloud bersama bila tersedia di lingkungan aktif, serta tetap mendukung sinkronisasi antar-tab, cadangan lokal, dan endpoint JSON tambahan.
+              Mendukung URL Firebase Realtime Database (<code class="font-mono">.json</code>) maupun endpoint REST JSON (<code class="font-mono">GET</code> / <code class="font-mono">PUT</code>). Pastikan Rules database mengizinkan akses baca/tulis.
             </p>
           </div>
         </div>
 
-        <!-- Kartu Panduan Operasional -->
         <div class="bg-gradient-to-br from-ubIndigo to-ubRoyal text-white rounded-2xl p-5 sm:p-6 shadow-xs border border-ubGold/30">
           <div class="text-xs font-extrabold uppercase tracking-wider text-ubGold mb-1.5">Panduan Operasional</div>
           <h3 class="font-display font-bold text-base">Otomatisasi Status Waktu WIB</h3>
@@ -861,9 +817,6 @@
   </main>
 
   <script>
-    // =========================================================================
-    // 1. KONSTANTA & DATA BAWAAN RSGM UB (JL. VETERAN NO. 16A, MALANG)
-    // =========================================================================
     const STORAGE_KEY = 'rsgm_ub_schedules_v2';
     const TICKER_STORAGE_KEY = 'rsgm_ub_ticker_v2';
     const CLOUD_CONFIG_KEY = 'rsgm_ub_cloud_config_v1';
@@ -1045,11 +998,10 @@
       }
     ];
 
-    // Status Aplikasi
     let schedules = [];
     let tickerMessages = [...DEFAULT_TICKER_MESSAGES];
-    let currentView = 'display'; // 'display' | 'admin'
-    let currentDisplayTab = 'today'; // 'today' | 'weekly'
+    let currentView = 'display';
+    let currentDisplayTab = 'today';
     let isKioskMode = false;
     let isAutoScroll = false;
     let isAutoRotateTab = false;
@@ -1072,9 +1024,6 @@
     let firestoreReady = false;
     let isApplyingRemoteFirestore = false;
 
-    // =========================================================================
-    // 2. FUNGSI BANTU ESCAPE, AVATAR DOKTER, TOAST & MODAL KONFIRMASI
-    // =========================================================================
     function escapeHtml(value = '') {
       return String(value)
         .replace(/&/g, '&amp;')
@@ -1233,9 +1182,6 @@
       modal.classList.add('flex');
     }
 
-    // =========================================================================
-    // 4. PENYIMPANAN LOKAL, SINKRONISASI CLOUD & INISIALISASI
-    // =========================================================================
     function getDataSignature() {
       return JSON.stringify({ schedules, tickerMessages });
     }
@@ -1264,6 +1210,20 @@
           pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-ubCyanDark';
         }
       }
+    }
+
+    function isFirebaseRestEndpoint(url = '') {
+      return /firebasedatabase\.app/i.test(String(url || '').trim());
+    }
+
+    function buildCloudTargetUrl(baseUrl, writeToken) {
+      const trimmed = String(baseUrl || '').trim();
+      if (!trimmed) return '';
+      if (isFirebaseRestEndpoint(trimmed) && writeToken) {
+        const sep = trimmed.includes('?') ? '&' : '?';
+        return `${trimmed}${sep}auth=${encodeURIComponent(writeToken)}`;
+      }
+      return trimmed;
     }
 
     function loadCloudConfig() {
@@ -1310,11 +1270,7 @@
       setupCloudPolling();
       if (endpointUrl) {
         updateCloudBadge('Cloud: Menyinkronkan...', 'syncing');
-        pushSchedulesToCloud({ silent: false }).then((pushed) => {
-          if (!pushed) {
-            syncFromCloudNow(true);
-          }
-        });
+        pushSchedulesToCloud({ silent: false });
       } else if (firestoreReady) {
         updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
         pushSchedulesToFirestore({ silent: false });
@@ -1342,12 +1298,15 @@
         .filter((item) => item.doctorName && item.room);
     }
 
-    function buildCloudHeaders(includeJson = false) {
+    function buildCloudHeaders(includeJson = false, targetUrl = '') {
       const headers = {};
-      if (includeJson) {
+      const isFirebase = isFirebaseRestEndpoint(targetUrl || cloudSyncConfig.endpointUrl);
+      // Untuk Firebase Realtime Database REST API tanpa token khusus, gunakan simple request
+      // agar browser tidak memicu CORS preflight (OPTIONS) dengan header non-standar.
+      if (includeJson && !isFirebase) {
         headers['Content-Type'] = 'application/json';
       }
-      if (cloudSyncConfig.writeToken) {
+      if (cloudSyncConfig.writeToken && !isFirebase) {
         headers['Authorization'] = `Bearer ${cloudSyncConfig.writeToken}`;
         headers['X-Sync-Token'] = cloudSyncConfig.writeToken;
       }
@@ -1362,20 +1321,26 @@
       updateCloudBadge('Cloud: Mengirim...', 'syncing');
 
       try {
+        const targetUrl = buildCloudTargetUrl(cloudSyncConfig.endpointUrl, cloudSyncConfig.writeToken);
         const payload = {
           updatedAt: new Date().toISOString(),
           hospital: 'RSGM Universitas Brawijaya',
           schedules,
           tickerMessages
         };
-        const response = await fetch(cloudSyncConfig.endpointUrl, {
+        const response = await fetch(targetUrl, {
           method: 'PUT',
-          headers: buildCloudHeaders(true),
+          headers: buildCloudHeaders(true, targetUrl),
           body: JSON.stringify(payload)
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+          let errDetail = `HTTP ${response.status}`;
+          try {
+            const errJson = await response.json();
+            if (errJson?.error) errDetail += ` (${errJson.error})`;
+          } catch (_) {}
+          throw new Error(errDetail);
         }
 
         lastSyncedSignature = getDataSignature();
@@ -1388,7 +1353,10 @@
         console.warn('Gagal mengirim ke cloud:', err);
         updateCloudBadge('Cloud: Gagal Kirim', 'error');
         if (!silent) {
-          showToast('Gagal mengirim ke endpoint cloud; data tetap aman di perangkat ini.', 'warning');
+          showToast(
+            'Gagal mengirim ke endpoint cloud; periksa URL (.json) & Rules database. Data tetap aman di perangkat ini.',
+            'warning'
+          );
         }
         return false;
       } finally {
@@ -1422,17 +1390,31 @@
       updateCloudBadge('Cloud: Menarik data...', 'syncing');
 
       try {
-        const response = await fetch(cloudSyncConfig.endpointUrl, {
+        const targetUrl = buildCloudTargetUrl(cloudSyncConfig.endpointUrl, cloudSyncConfig.writeToken);
+        const response = await fetch(targetUrl, {
           method: 'GET',
-          headers: buildCloudHeaders(false),
+          headers: buildCloudHeaders(false, targetUrl),
           cache: 'no-store'
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+          let errDetail = `HTTP ${response.status}`;
+          try {
+            const errJson = await response.json();
+            if (errJson?.error) errDetail += ` (${errJson.error})`;
+          } catch (_) {}
+          throw new Error(errDetail);
         }
 
         const remoteData = await response.json();
+        if (remoteData === null) {
+          updateCloudBadge('Cloud: Tersinkron', 'live');
+          if (showFeedback) {
+            showToast('Endpoint cloud terhubung (belum ada data tersimpan di node ini).', 'info');
+          }
+          return false;
+        }
+
         const changed = applyRemoteCloudPayload(remoteData, {
           showToastOnChange: true,
           silentNoChange: !showFeedback
@@ -1443,7 +1425,7 @@
         console.warn('Gagal mengambil data dari cloud:', err);
         updateCloudBadge('Cloud: Gagal Tarik', 'error');
         if (showFeedback) {
-          showToast('Gagal mengambil data dari endpoint cloud.', 'warning');
+          showToast('Gagal mengambil data dari endpoint cloud. Periksa URL (.json) & Rules database.', 'warning');
         }
         return false;
       } finally {
@@ -1563,13 +1545,13 @@
       try {
         const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
         if (!rawConfig) {
-          updateCloudBadge('Lokal Saja', 'local');
+          if (!cloudSyncConfig.endpointUrl) updateCloudBadge('Lokal Saja', 'local');
           return;
         }
 
         const parsedConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
         if (!parsedConfig || !parsedConfig.apiKey) {
-          updateCloudBadge('Lokal Saja', 'local');
+          if (!cloudSyncConfig.endpointUrl) updateCloudBadge('Lokal Saja', 'local');
           return;
         }
 
@@ -1606,7 +1588,9 @@
           'main_board'
         );
         firestoreReady = true;
-        updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+        if (!cloudSyncConfig.endpointUrl) {
+          updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+        }
 
         if (firestoreUnsubscribe) {
           firestoreUnsubscribe();
@@ -1627,11 +1611,15 @@
               return;
             }
             applyRemoteCloudPayload(snapshot.data(), { showToastOnChange: true, silentNoChange: true });
-            updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+            if (!cloudSyncConfig.endpointUrl) {
+              updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
+            }
           },
           (error) => {
             console.warn('Error listener real-time cloud:', error);
-            updateCloudBadge('Cloud: Terputus', 'error');
+            if (!cloudSyncConfig.endpointUrl) {
+              updateCloudBadge('Cloud: Terputus', 'error');
+            }
           }
         );
       } catch (err) {
@@ -1796,9 +1784,6 @@
       formPoli.innerHTML = optionsHtml;
     }
 
-    // =========================================================================
-    // 5. JAM WIB, EVALUASI OTOMATIS STATUS & FORMAT TANGGAL
-    // =========================================================================
     function getIndonesianDayName(dateObj = new Date()) {
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       return days[dateObj.getDay()];
@@ -1905,9 +1890,6 @@
       }
     }
 
-    // =========================================================================
-    // 6. NAVIGASI, TAB & KONTROL MODE TV
-    // =========================================================================
     function switchView(viewName) {
       currentView = viewName === 'admin' ? 'admin' : 'display';
       const displayView = document.getElementById('view-display');
@@ -2108,9 +2090,6 @@
       if (rotateLabel) rotateLabel.textContent = 'Rotasi: Off';
     }
 
-    // =========================================================================
-    // 7. PERENDERAN DISPLAY 16:9 FRONT OFFICE
-    // =========================================================================
     function getStatusBadgeHtml(status, large = false) {
       const sizeClass = large ? 'px-2.5 py-1 text-xs' : 'px-2.5 py-0.5 text-[11px]';
       switch (status) {
@@ -2471,9 +2450,6 @@
       `;
     }
 
-    // =========================================================================
-    // 8. FORM ADMIN, UNGGAH FOTO, TABEL & IMPOR/EKSPOR JSON
-    // =========================================================================
     function refreshPhotoPreview() {
       const previewEl = document.getElementById('admin-photo-preview');
       if (!previewEl) return;
@@ -3023,9 +2999,6 @@
       });
     }
 
-    // =========================================================================
-    // 9. INISIALISASI APLIKASI & LISTENER SINKRONISASI REAL-TIME
-    // =========================================================================
     function initAppOnce() {
       if (window.__rsgmAppInitialized) return;
       window.__rsgmAppInitialized = true;
