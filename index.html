@@ -344,104 +344,104 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             <span id="submit-btn-text">Simpan Jadwal Dokter</span>
-          </button>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- TAMPILAN 1: DISPLAY TV FRONT OFFICE (16:9 LANDSCAPE)                 -->
+<!-- ===================================================================== -->
+<main id="view-display" class="kiosk-16-9 flex flex-col">
+  <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <img
+            id="rsgm-header-logo"
+            src="https://rsgm.ub.ac.id/wp-content/uploads/2024/07/Neon-Box-Design-1-scaled.png"
+            alt="Logo RSGM UB"
+            onerror="handleHeaderLogoError(this)"
+            class="h-16 sm:h-20 lg:h-22 w-auto max-w-[190px] object-contain shrink-0 drop-shadow-md"
+          />
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400/20 text-sky-200 border border-sky-400/40">
+                <span class="w-2 h-2 rounded-full bg-ubGold animate-pulseGlow"></span>
+                RSGM Universitas Brawijaya
+              </span>
+              <span class="text-xs font-medium text-amber-200/95 truncate">
+                Jl. Veteran No. 16A, Ketawanggede, Lowokwaru, Kota Malang
+              </span>
+            </div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-tight text-white mt-0.5 truncate">
+              Jadwal Pelayanan Dokter RSGM UB
+            </h1>
+          </div>
         </div>
-      </form>
-    </div>
-  </div>
 
-  <!-- Bilah Kontrol Mode TV Melayang -->
-  <div id="kiosk-toolbar" class="fixed top-2 right-2 z-50 hidden items-center gap-1 bg-ubIndigoDark/85 hover:bg-ubIndigoDark/95 backdrop-blur-md text-white px-2 py-1 rounded-xl border border-ubGold/40 shadow-lg transition">
-    <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1">TV</span>
-    <button
-      id="autoscroll-toggle-btn"
-      type="button"
-      onclick="toggleAutoScroll()"
-      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-    >
-      <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-      <span id="autoscroll-label">Scroll: Off</span>
-    </button>
-    <button
-      id="autorotate-toggle-btn"
-      type="button"
-      onclick="toggleAutoRotateTab()"
-      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer"
-    >
-      <span id="autorotate-label">Rotasi: Off</span>
-    </button>
-    <button
-      type="button"
-      onclick="toggleKioskMode(false)"
-      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer"
-    >
-      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-      <span>Keluar</span>
-    </button>
-  </div>
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+          <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
-  <!-- ===================================================================== -->
-  <!-- TAMPILAN 1: DISPLAY TV FRONT OFFICE (16:9 LANDSCAPE)                 -->
-  <!-- ===================================================================== -->
-  <main id="view-display" class="kiosk-16-9 flex flex-col">
-    <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
-      <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
-        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-          <div class="flex items-center gap-4 min-w-0">
-            <img
-              id="rsgm-header-logo"
-              src="https://rsgm.ub.ac.id/wp-content/uploads/2024/07/Neon-Box-Design-1-scaled.png"
-              alt="Logo RSGM UB"
-              onerror="handleHeaderLogoError(this)"
-              class="h-16 sm:h-20 lg:h-22 w-auto max-w-[190px] object-contain shrink-0 drop-shadow-md"
-            />
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400/20 text-sky-200 border border-sky-400/40">
-                  <span class="w-2 h-2 rounded-full bg-ubGold animate-pulseGlow"></span>
-                  RSGM Universitas Brawijaya
-                </span>
-                <span class="text-xs font-medium text-amber-200/95 truncate">
-                  Jl. Veteran No. 16A, Ketawanggede, Lowokwaru, Kota Malang
-                </span>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
+            <div>
+              <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
+                Rabu, 16 Desember 2026
               </div>
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-tight text-white mt-0.5 truncate">
-                Jadwal Pelayanan Dokter RSGM UB
-              </h1>
+              <div class="flex items-baseline gap-1">
+                <span id="live-clock" class="font-display font-extrabold text-xl sm:text-2xl lg:text-[26px] tracking-wider text-white tabular-nums">
+                  08:07:00
+                </span>
+                <span class="text-xs font-extrabold text-ubGold">WIB</span>
+              </div>
+            </div>
+            <div class="h-9 w-px bg-white/15 hidden sm:block"></div>
+            <div class="text-right sm:text-left">
+              <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Hari Ini</div>
+              <div id="active-day-badge" class="mt-0.5 inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-ubGold text-ubIndigoDark">
+                Rabu
+              </div>
             </div>
           </div>
 
-          <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-            <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
-              <div>
-                <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
-                  Rabu, 16 Desember 2026
-                </div>
-                <div class="flex items-baseline gap-1">
-                  <span id="live-clock" class="font-display font-extrabold text-xl sm:text-2xl lg:text-[26px] tracking-wider text-white tabular-nums">
-                    08:07:00
-                  </span>
-                  <span class="text-xs font-extrabold text-ubGold">WIB</span>
-                </div>
-              </div>
-              <div class="h-9 w-px bg-white/15 hidden sm:block"></div>
-              <div class="text-right sm:text-left">
-                <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Hari Ini</div>
-                <div id="active-day-badge" class="mt-0.5 inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-ubGold text-ubIndigoDark">
-                  Rabu
-                </div>
-              </div>
-            </div>
+          <!-- Bilah Kontrol Mode TV Ringkas di Dalam Alur Header -->
+          <div id="kiosk-toolbar" class="hidden w-fit max-w-max items-center gap-1 bg-ubIndigoDark/90 backdrop-blur-md text-white px-2 py-1.5 rounded-xl border border-ubGold/40 shadow-sm shrink-0 self-start lg:self-center">
+            <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1 leading-none">TV</span>
+            <button
+              id="autoscroll-toggle-btn"
+              type="button"
+              onclick="toggleAutoScroll()"
+              class="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] leading-none font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer whitespace-nowrap"
+            >
+              <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span id="autoscroll-label">Scroll: Off</span>
+            </button>
+            <button
+              id="autorotate-toggle-btn"
+              type="button"
+              onclick="toggleAutoRotateTab()"
+              class="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] leading-none font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer whitespace-nowrap"
+            >
+              <span id="autorotate-label">Rotasi: Off</span>
+            </button>
+            <button
+              type="button"
+              onclick="toggleKioskMode(false)"
+              class="inline-flex items-center gap-0.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer whitespace-nowrap"
+            >
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>Keluar</span>
+            </button>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
+  <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
       <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="inline-flex bg-ubSurface p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
@@ -473,42 +473,64 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
               <input
-                id="display-search-input"
-                type="text"
-                oninput="renderDisplayView()"
-                placeholder="Cari nama dokter, spesialisasi, atau ruang..."
-                class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
-              />
-            </div>
-
-            <select
-              id="display-poli-filter"
-              onchange="renderDisplayView()"
-              class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-semibold text-ubIndigo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
-            >
-              <option value="ALL">Semua Poliklinik / Spesialisasi</option>
-            </select>
+              id="display-search-input"
+              type="text"
+              oninput="renderDisplayView()"
+              placeholder="Cari nama dokter, spesialisasi, atau ruang..."
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+            />
           </div>
+
+          <select
+            id="display-poli-filter"
+            onchange="renderDisplayView()"
+            class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-bold text-ubIndigo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+          >
+            <option value="ALL">Semua Poliklinik / Spesialisasi</option>
+          </select>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="display-content-container" class="flex-1 min-h-0 overflow-y-auto max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 space-y-5"></section>
+  <div id="display-content-container" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6"></div>
 
-    <footer class="shrink-0 z-20 bg-ubIndigoDark text-white border-t-2 border-ubGold shadow-[0_-6px_20px_rgba(18,24,62,0.22)]">
-      <div class="max-w-[1920px] mx-auto flex items-stretch overflow-hidden">
-        <div class="bg-ubGold text-ubIndigoDark font-display font-extrabold text-xs sm:text-sm px-4 py-2.5 flex items-center gap-2 shrink-0 z-10">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-          </svg>
-          <span>PENGUMUMAN RSGM UB</span>
-        </div>
-        <div class="ticker-wrapper flex-1 overflow-hidden flex items-center py-2.5">
-          <div id="ticker-track" class="ticker-track flex whitespace-nowrap gap-12 text-xs sm:text-sm text-slate-100 font-medium"></div>
-        </div>
-      </div>
-    </footer>
-  </main>
+  <footer class="shrink-0 bg-ubIndigoDark text-white border-t-2 border-ubGold py-2.5 overflow-hidden ticker-wrapper">
+    <div id="ticker-track" class="ticker-track text-xs sm:text-sm font-medium text-amber-100"></div>
+  </footer>
+</main>
+
+  <!-- Bilah Kontrol Mode TV Melayang -->
+  <div id="kiosk-toolbar" class="fixed top-2 right-2 z-50 hidden w-fit max-w-max items-center gap-1 bg-ubIndigoDark/90 hover:bg-ubIndigoDark backdrop-blur-md text-white px-1.5 py-1 rounded-lg border border-ubGold/40 shadow-md transition">
+    <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-0.5 leading-none">TV</span>
+    <button
+      id="autoscroll-toggle-btn"
+      type="button"
+      onclick="toggleAutoScroll()"
+      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] leading-none font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer whitespace-nowrap"
+    >
+      <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+      <span id="autoscroll-label">Scroll: Off</span>
+    </button>
+    <button
+      id="autorotate-toggle-btn"
+      type="button"
+      onclick="toggleAutoRotateTab()"
+      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] leading-none font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer whitespace-nowrap"
+    >
+      <span id="autorotate-label">Rotasi: Off</span>
+    </button>
+    <button
+      type="button"
+      onclick="toggleKioskMode(false)"
+      class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] leading-none font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer whitespace-nowrap"
+    >
+      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+      <span>Keluar</span>
+    </button>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- TAMPILAN 2: PANEL ADMIN (PENGELOLAAN JADWAL DOKTER RSGM UB)          -->
@@ -1785,18 +1807,38 @@
         (sp) => `<option value="${escapeHtml(sp)}">${escapeHtml(sp)}</option>`
       ).join('');
 
-      displayPoli.innerHTML = `<option value="ALL">Semua Poliklinik / Spesialisasi</option>${optionsHtml}`;
-      adminPoli.innerHTML = `<option value="ALL">Semua Spesialisasi</option>${optionsHtml}`;
-      formPoli.innerHTML = optionsHtml;
+      if (displayPoli) {
+        displayPoli.innerHTML = `<option value="ALL">Semua Poliklinik / Spesialisasi</option>${optionsHtml}`;
+      }
+      if (adminPoli) {
+        adminPoli.innerHTML = `<option value="ALL">Semua Spesialisasi</option>${optionsHtml}`;
+      }
+      if (formPoli) {
+        formPoli.innerHTML = optionsHtml;
+      }
     }
 
     function getIndonesianDayName(dateObj = new Date()) {
-      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      return days[dateObj.getDay()];
+      const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      return dayNames[dateObj.getDay()] || 'Senin';
+    }
+
+    function formatIndonesianDate(dateObj = new Date()) {
+      try {
+        return new Intl.DateTimeFormat('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(dateObj);
+      } catch (_) {
+        const day = getIndonesianDayName(dateObj);
+        return `${day}, ${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}`;
+      }
     }
 
     function parseTimeToMinutes(timeStr = '') {
-      const match = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+      const match = /^(\d{1,2}):(\d{2})$/.exec(String(timeStr || '').trim());
       if (!match) return null;
       const hours = Number(match[1]);
       const minutes = Number(match[2]);
@@ -1806,69 +1848,38 @@
       return hours * 60 + minutes;
     }
 
-    function formatIndonesianDate(dateObj = new Date()) {
-      const months = [
-        'Januari',
-        'Februari',
-        'Maret',
-        'April',
-        'Mei',
-        'Juni',
-        'Juli',
-        'Agustus',
-        'September',
-        'Oktober',
-        'November',
-        'Desember'
-      ];
-      const dayName = getIndonesianDayName(dateObj);
-      const dayNum = dateObj.getDate();
-      const monthName = months[dateObj.getMonth()];
-      const year = dateObj.getFullYear();
-      return `${dayName}, ${dayNum} ${monthName} ${year}`;
-    }
-
-    function evaluateLivePracticeStatus(now = new Date()) {
-      const todayName = getIndonesianDayName(now);
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      let startedCount = 0;
-      let finishedCount = 0;
+    function evaluateLivePracticeStatus(nowObj = new Date()) {
+      const todayName = getIndonesianDayName(nowObj);
+      const nowMinutes = nowObj.getHours() * 60 + nowObj.getMinutes();
+      let changed = false;
 
       schedules = schedules.map((item) => {
         if (item.day !== todayName) return item;
-        const startMin = parseTimeToMinutes(item.startTime);
-        const endMin = parseTimeToMinutes(item.endTime);
-        if (startMin === null || endMin === null) return item;
+        if (item.status === 'Tunda / Izin') return item;
 
-        if (currentMinutes >= endMin && (item.status === 'Sedang Pelayanan' || item.status === 'Terjadwal')) {
-          finishedCount += 1;
-          return { ...item, status: 'Selesai' };
+        const startMins = parseTimeToMinutes(item.startTime);
+        const endMins = parseTimeToMinutes(item.endTime);
+        if (startMins === null || endMins === null) return item;
+
+        let nextStatus = item.status;
+        if (item.status === 'Terjadwal' && nowMinutes >= startMins && nowMinutes < endMins) {
+          nextStatus = 'Sedang Pelayanan';
+        } else if (
+          (item.status === 'Terjadwal' || item.status === 'Sedang Pelayanan') &&
+          nowMinutes >= endMins
+        ) {
+          nextStatus = 'Selesai';
         }
 
-        if (item.status === 'Terjadwal' && currentMinutes >= startMin && currentMinutes < endMin) {
-          startedCount += 1;
-          return { ...item, status: 'Sedang Pelayanan' };
+        if (nextStatus !== item.status) {
+          changed = true;
+          return { ...item, status: nextStatus };
         }
-
         return item;
       });
 
-      const totalChanged = startedCount + finishedCount;
-      if (totalChanged > 0) {
+      if (changed) {
         saveSchedules({ notifyDisplay: false });
-        if (currentView === 'admin') {
-          renderAdminTable();
-        }
-        if (currentView === 'display') {
-          renderDisplayView({ preserveScroll: true });
-        }
-        if (startedCount > 0 && finishedCount > 0) {
-          showToast(`${startedCount} jadwal masuk pelayanan & ${finishedCount} jadwal selesai otomatis.`, 'info');
-        } else if (startedCount > 0) {
-          showToast(`${startedCount} jadwal dokter otomatis masuk jam pelayanan.`, 'info');
-        } else {
-          showToast(`${finishedCount} jadwal dokter otomatis berstatus Selesai karena jam praktik telah berakhir.`, 'info');
-        }
       }
     }
 
