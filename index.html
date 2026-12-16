@@ -117,7 +117,11 @@
     /* Elegant studio frame & subtle sheen for doctor portraits */
     .doctor-portrait-frame {
       background: linear-gradient(155deg, #f8fafc 0%, #e0f2fe 55%, #fef9c3 135%);
-      box-shadow: 0 8px 18px -6px rgba(27, 35, 88, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 22px -8px rgba(27, 35, 88, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .doctor-card-hero {
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 42%);
     }
   </style>
 </head>
@@ -1816,40 +1820,47 @@
 
     function renderLandscapeDoctorCard(doc, isServing) {
       const cardBorder = isServing
-        ? 'border-ubCyan ring-2 ring-ubCyan/25 bg-white shadow-md'
-        : 'border-slate-200/90 bg-white shadow-2xs';
+        ? 'border-ubCyan ring-2 ring-ubCyan/25 doctor-card-hero shadow-md'
+        : 'border-slate-200/90 doctor-card-hero shadow-2xs';
+
+      const topAccentBar = isServing
+        ? `<div class="h-1.5 w-full bg-gradient-to-r from-ubCyan via-ubIndigo to-ubGold"></div>`
+        : `<div class="h-1.5 w-full bg-gradient-to-r from-ubIndigo via-ubRoyal to-ubGold/80"></div>`;
 
       return `
-        <article class="rounded-2xl border ${cardBorder} p-4 flex flex-col justify-between transition hover:shadow-md hover:border-ubIndigo/30">
-          <div class="flex items-center gap-4">
-            ${renderDoctorAvatarHtml(doc, 'w-20 h-24 sm:w-22 sm:h-24', 'card')}
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-ubIndigo/8 text-ubIndigo truncate">
-                  ${escapeHtml(doc.poliklinik)}
-                </span>
-              </div>
-              <h3 class="font-display font-extrabold text-base sm:text-lg text-ubIndigo mt-1 leading-snug">
-                ${escapeHtml(doc.doctorName)}
-              </h3>
-              <div class="mt-2">
-                ${getStatusBadgeHtml(doc.status, true)}
+        <article class="rounded-2xl border ${cardBorder} overflow-hidden flex flex-col justify-between transition duration-200 hover:shadow-lg hover:border-ubIndigo/35">
+          <div>
+            ${topAccentBar}
+            <div class="p-4 sm:p-4.5 flex items-start gap-4">
+              ${renderDoctorAvatarHtml(doc, 'w-24 h-28 sm:w-28 sm:h-32', 'card')}
+              <div class="min-w-0 flex-1 pt-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-ubIndigo/10 text-ubIndigo truncate max-w-full">
+                    ${escapeHtml(doc.poliklinik)}
+                  </span>
+                </div>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-ubIndigo mt-1.5 leading-snug break-words">
+                  ${escapeHtml(doc.doctorName)}
+                </h3>
+                <div class="mt-2.5">
+                  ${getStatusBadgeHtml(doc.status, true)}
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-400 font-medium">Waktu Praktik</span>
-              <span class="font-display font-bold text-ubIndigo tabular-nums">${escapeHtml(doc.startTime)} – ${escapeHtml(doc.endTime)} WIB</span>
+          <div class="mx-4 sm:mx-4.5 mb-4 pt-3 border-t border-slate-200/80 space-y-2 text-xs text-slate-600">
+            <div class="flex items-center justify-between gap-2 bg-ubSurface/80 px-2.5 py-1.5 rounded-lg">
+              <span class="text-slate-500 font-semibold shrink-0">Waktu Praktik</span>
+              <span class="font-display font-extrabold text-ubIndigo tabular-nums text-right">${escapeHtml(doc.startTime)} – ${escapeHtml(doc.endTime)} WIB</span>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-400 font-medium">Ruang / Klinik</span>
-              <span class="font-semibold text-slate-800 truncate max-w-[65%]">${escapeHtml(doc.room)}</span>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span class="text-slate-500 font-semibold shrink-0">Ruang / Klinik</span>
+              <span class="font-bold text-slate-800 truncate text-right">${escapeHtml(doc.room)}</span>
             </div>
             ${
               doc.notes
-                ? `<p class="text-[11px] text-slate-500 pt-1 truncate" title="${escapeHtml(doc.notes)}">${escapeHtml(doc.notes)}</p>`
+                ? `<p class="text-[11px] text-slate-500 px-1 pt-0.5 leading-relaxed line-clamp-2" title="${escapeHtml(doc.notes)}">${escapeHtml(doc.notes)}</p>`
                 : ''
             }
           </div>
