@@ -773,6 +773,7 @@
     const CLOUD_CONFIG_KEY = 'rsgm_ub_cloud_config_v1';
     const PHOTO_CACHE_STORAGE_KEY = 'rsgm_ub_photo_cache_v1';
     const LAST_DAILY_BACKUP_KEY = 'rsgm_ub_last_daily_backup_v1';
+    const CLOUD_SYNC_POLL_MS = 10000;
 
     const DEFAULT_CLOUD_ENDPOINT = 'https://rsgm-ub-jadwal-dokter-default-rtdb.asia-southeast1.firebasedatabase.app/rsgm_ub/jadwal.json';
 
@@ -861,6 +862,8 @@
     let localRevisionMs = 0;
     let lastSyncedSignature = '';
     let lastLocalSaveTimestamp = 0;
+    let pendingCloudPushTimer = null;
+    let hasPendingCloudPush = false;
     let isCloudSyncRunning = false;
 
     let isTvMode = false;
@@ -1002,7 +1005,6 @@
       const text = String(rawUrl || '').trim();
       if (!text) return '';
 
-      // Jika pengguna menempelkan ID file Google Drive secara langsung
       if (/^[a-zA-Z0-9_-]{20,}$/.test(text) && !text.includes('http')) {
         return text;
       }
@@ -1024,7 +1026,6 @@
         }
       }
 
-      // Fallback pencarian parameter id=... pada URL Drive
       if (/drive\.google\.com|docs\.google\.com|googleusercontent\.com/i.test(text)) {
         const idParam = /[?&]id=([a-zA-Z0-9_-]+)/i.exec(text);
         if (idParam && idParam[1]) {
@@ -1237,7 +1238,8 @@
           localRevisionMs = Date.now();
         } else if (parsed && Array.isArray(parsed.schedules)) {
           schedules = hydratePhotosFromCache(parsed.schedules);
-          localRevisionMs = Number(parsed.updatedAtMs) || Date.now();
+          const parsedRev = Number(parsed.updatedAtMs) || (parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0) || 0;
+          localRevisionMs = parsedRev > 0 ? parsedRev : Date.now();
         } else {
           schedules = [...DEFAULT_SCHEDULES];
           localRevisionMs = Date.now();
@@ -1250,7 +1252,7 @@
     }
 
     function saveSchedules({ syncCloud = true } = {}) {
-      localRevisionMs = Date.now();
+      localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
       lastLocalSaveTimestamp = Date.now();
       syncPhotoCacheFromSchedules(schedules);
 
@@ -1260,10 +1262,11 @@
         schedules
       };
 
+      let savedLocally = false;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payloadObj));
+        savedLocally = true;
       } catch (err) {
-        // Jika kuota penuh, pangkas foto base64 dari entri belakang secara bertahap agar muat
         const compactList = schedules.map((item) => ({ ...item }));
         for (let i = compactList.length - 1; i >= 0; i--) {
           if (String(compactList[i].photoUrl || '').startsWith('data:image/')) {
@@ -1277,6 +1280,7 @@
                   schedules: compactList
                 })
               );
+              savedLocally = true;
               break;
             } catch (e2) {
               // Lanjut pangkas berikutnya
@@ -1285,11 +1289,38 @@
         }
       }
 
+      if (!savedLocally) {
+        try {
+          const minimalList = schedules.map(({ photoUrl, ...rest }) => ({
+            ...rest,
+            photoUrl: String(photoUrl || '').startsWith('data:image/') ? '' : String(photoUrl || '')
+          }));
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              updatedAt: new Date(localRevisionMs).toISOString(),
+              updatedAtMs: localRevisionMs,
+              schedules: minimalList
+            })
+          );
+          savedLocally = true;
+        } catch (e3) {
+          showToast('Peringatan: Penyimpanan lokal browser penuh, beberapa data mungkin hanya bertahan di sesi aktif.', 'error');
+        }
+      }
+
       renderDisplayView();
       renderAdminTable();
 
       if (syncCloud) {
-        pushSchedulesToCloud(false);
+        hasPendingCloudPush = true;
+        if (pendingCloudPushTimer) {
+          clearTimeout(pendingCloudPushTimer);
+        }
+        pendingCloudPushTimer = setTimeout(() => {
+          pendingCloudPushTimer = null;
+          pushSchedulesToCloud(false);
+        }, 250);
       }
     }
 
@@ -1327,10 +1358,11 @@
         // Abaikan error penyimpanan
       }
 
-      localRevisionMs = Date.now();
+      localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
       lastLocalSaveTimestamp = Date.now();
+      hasPendingCloudPush = true;
       renderTicker();
-      showToast('Teks pengumuman ticker diperbarui.', 'success');
+      showToast('Teks pengumuman ticker diperbarui & disinkronkan.', 'success');
       pushSchedulesToCloud(false);
     }
 
@@ -1669,10 +1701,8 @@
       const dataInputEl = document.getElementById('doctor-photo-data');
       const urlVal = (urlInputEl?.value || '').trim();
 
-      if (urlVal) {
-        if (dataInputEl) {
-          dataInputEl.value = '';
-        }
+      if (urlVal && dataInputEl) {
+        dataInputEl.value = '';
       }
 
       refreshPhotoPreview();
@@ -1744,7 +1774,8 @@
       document.getElementById('edit-schedule-id').value = '';
       document.getElementById('doctor-photo-data').value = '';
       document.getElementById('doctor-photo-url').value = '';
-      document.getElementById('doctor-day').value = getIndonesianDayName(new Date()) === 'Minggu' ? 'Senin' : getIndonesianDayName(new Date());
+      const todayDay = getIndonesianDayName(new Date());
+      document.getElementById('doctor-day').value = DAYS_ORDER.includes(todayDay) ? todayDay : 'Senin';
       document.getElementById('doctor-start-time').value = '08:00';
       document.getElementById('doctor-end-time').value = '12:00';
       document.getElementById('doctor-room').value = ROOM_OPTIONS[0];
@@ -1836,7 +1867,7 @@
             photoUrl,
             notes
           };
-          showToast('Jadwal dokter berhasil diperbarui.', 'success');
+          showToast('Jadwal dokter diperbarui & dikirim ke layar display.', 'success');
         }
       } else {
         const newEntry = {
@@ -1853,7 +1884,7 @@
         };
         schedules.unshift(newEntry);
         currentAdminPage = 1;
-        showToast('Jadwal dokter baru berhasil ditambahkan.', 'success');
+        showToast('Jadwal dokter baru ditambahkan & dikirim ke layar display.', 'success');
       }
 
       closeScheduleModal();
@@ -2074,7 +2105,7 @@
 
               currentAdminPage = 1;
               lastLocalSaveTimestamp = Date.now();
-              localRevisionMs = Date.now();
+              localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
               saveSchedules({ syncCloud: false });
               showToast(`Berhasil mengimpor ${schedules.length} jadwal dokter.`, 'success');
               await pushSchedulesToCloud(true);
@@ -2182,6 +2213,8 @@
             // Abaikan error penyimpanan
           }
           toggleCloudConfigPanel(false);
+          localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
+          lastLocalSaveTimestamp = Date.now();
           await pushSchedulesToCloud(true);
         }
       });
@@ -2202,9 +2235,21 @@
       const targetUrl = buildCloudRequestUrl(cloudConfig.endpointUrl, cloudConfig.token);
       if (!targetUrl) return;
 
+      if (pendingCloudPushTimer) {
+        clearTimeout(pendingCloudPushTimer);
+        pendingCloudPushTimer = null;
+      }
+
+      if (isCloudSyncRunning) {
+        hasPendingCloudPush = true;
+        return;
+      }
+
+      hasPendingCloudPush = false;
       const snapshotSchedules = schedules.map((d) => ({ ...d }));
       const snapshotTicker = [...tickerMessages];
-      const snapshotRevision = localRevisionMs || Date.now();
+      const snapshotRevision = Math.max(Date.now(), localRevisionMs || 0);
+      localRevisionMs = snapshotRevision;
       const snapshotSignature = computeDataSignature(snapshotSchedules, snapshotTicker);
 
       isCloudSyncRunning = true;
@@ -2238,6 +2283,7 @@
           showToast('Data berhasil disinkronkan ke cloud.', 'success');
         }
       } catch (err) {
+        hasPendingCloudPush = true;
         updateCloudBadge('Gangguan', 'error');
         setLastSyncInfo(`Gagal mengirim ke cloud (${err?.message || 'koneksi'})`);
         if (showFeedback) {
@@ -2245,6 +2291,13 @@
         }
       } finally {
         isCloudSyncRunning = false;
+        if (hasPendingCloudPush) {
+          setTimeout(() => {
+            if (hasPendingCloudPush && !isCloudSyncRunning) {
+              pushSchedulesToCloud(false);
+            }
+          }, 1000);
+        }
       }
     }
 
@@ -2252,7 +2305,8 @@
       const targetUrl = buildCloudRequestUrl(cloudConfig.endpointUrl, cloudConfig.token);
       if (!targetUrl || isCloudSyncRunning) return;
 
-      if (!showFeedback && Date.now() - lastLocalSaveTimestamp < 4000) {
+      // Jangan timpa perubahan lokal saat masih ada antrean kirim ke cloud atau baru saja disimpan
+      if (!showFeedback && (hasPendingCloudPush || pendingCloudPushTimer || Date.now() - lastLocalSaveTimestamp < 4000)) {
         return;
       }
 
@@ -2277,6 +2331,13 @@
           const isNewerThanLocal = remoteRev > 0 && remoteRev > localRevisionMs;
           const isLocalEmpty = schedules.length === 0;
 
+          if (!showFeedback && !isNewerThanLocal && !isLocalEmpty) {
+            const timeStrOk = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            updateCloudBadge('Tersinkron', 'synced');
+            setLastSyncInfo(`Sinkron otomatis aktif • Cek cloud pukul ${timeStrOk} WIB`);
+            return;
+          }
+
           if (showFeedback || isNewerThanLocal || isLocalEmpty) {
             const hydrated = hydratePhotosFromCache(
               remoteSchedules.map((item, idx) => ({
@@ -2293,22 +2354,54 @@
               }))
             );
 
-            const nextSig = computeDataSignature(
-              hydrated,
-              Array.isArray(data?.tickerMessages) && data.tickerMessages.length > 0 ? data.tickerMessages : tickerMessages
-            );
+            const nextTicker =
+              Array.isArray(data?.tickerMessages) && data.tickerMessages.length > 0
+                ? data.tickerMessages.map((m) => String(m))
+                : tickerMessages;
 
-            if (nextSig !== computeDataSignature(schedules, tickerMessages) || showFeedback) {
+            const currentSig = computeDataSignature(schedules, tickerMessages);
+            const nextSig = computeDataSignature(hydrated, nextTicker);
+
+            if (nextSig !== currentSig || showFeedback) {
               schedules = hydrated;
+              tickerMessages = nextTicker;
               if (Array.isArray(data?.tickerMessages) && data.tickerMessages.length > 0) {
-                tickerMessages = data.tickerMessages.map((m) => String(m));
+                try {
+                  localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+                } catch (tErr) {
+                  // Abaikan error penyimpanan
+                }
                 const textarea = document.getElementById('admin-ticker-input');
-                if (textarea) textarea.value = tickerMessages.join('\n');
+                if (textarea && document.activeElement !== textarea) {
+                  textarea.value = tickerMessages.join('\n');
+                }
                 renderTicker();
               }
-              if (remoteRev > 0) localRevisionMs = remoteRev;
+
+              const effectiveRev = remoteRev > 0 ? remoteRev : Math.max(Date.now(), (localRevisionMs || 0) + 1);
+              localRevisionMs = effectiveRev;
+              syncPhotoCacheFromSchedules(schedules);
+
+              try {
+                localStorage.setItem(
+                  STORAGE_KEY,
+                  JSON.stringify({
+                    updatedAt: new Date(effectiveRev).toISOString(),
+                    updatedAtMs: effectiveRev,
+                    schedules
+                  })
+                );
+              } catch (revErr) {
+                // Abaikan error penyimpanan
+              }
+
               lastSyncedSignature = nextSig;
-              saveSchedules({ syncCloud: false });
+              renderDisplayView();
+              renderAdminTable();
+
+              if (!showFeedback && nextSig !== currentSig) {
+                showToast('Jadwal terbaru diterima & diperbarui di display.', 'info');
+              }
             }
           }
         }
@@ -2327,6 +2420,9 @@
         }
       } finally {
         isCloudSyncRunning = false;
+        if (hasPendingCloudPush) {
+          pushSchedulesToCloud(false);
+        }
       }
     }
 
@@ -2516,6 +2612,16 @@
       }
     });
 
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncFromCloudNow(false);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      syncFromCloudNow(false);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       populateSpecialtyDropdowns();
       loadSchedules();
@@ -2542,7 +2648,7 @@
       setInterval(() => {
         runDailyCloudBackupIfNeeded();
         syncFromCloudNow(false);
-      }, 30000);
+      }, CLOUD_SYNC_POLL_MS);
     });
   </script>
 </body>
