@@ -1813,17 +1813,17 @@
       } catch (err) {
         console.error('Gagal menyimpan jadwal ke localStorage:', err);
         try {
-          // Prune oversized data-URL photos if localStorage hits quota limits while keeping compact/external photos
-          const compactSchedules = schedules.map((item) => {
+          // Only strip oversized data-URL photos from the localStorage copy while keeping in-memory & cloud photos intact
+          const compactForLocalStorage = schedules.map((item) => {
             const url = String(item.photoUrl || '');
-            return url.startsWith('data:') && url.length > 28000 ? { ...item, photoUrl: '' } : item;
+            return url.startsWith('data:') && url.length > 90000 ? { ...item, photoUrl: '' } : item;
           });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(compactSchedules));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(compactForLocalStorage));
           savedToStorage = true;
           if (!localStorageQuotaWarned) {
             localStorageQuotaWarned = true;
             showToast(
-              'Penyimpanan browser hampir penuh: foto berukuran besar dikosongkan otomatis, data jadwal tetap tersimpan.',
+              'Kuota penyimpanan lokal browser penuh: sebagian foto berukuran besar tidak disimpan ke cache lokal, namun tetap ada di sesi ini & cloud.',
               'warning'
             );
           }
@@ -1832,7 +1832,7 @@
           if (!localStorageQuotaWarned) {
             localStorageQuotaWarned = true;
             showToast(
-              'Penyimpanan lokal browser penuh/dibatasi. Perubahan aktif di sesi ini; gunakan Ekspor JSON untuk mencadangkan.',
+              'Penyimpanan lokal browser penuh/dibatasi. Perubahan aktif di sesi ini & cloud; gunakan Ekspor JSON untuk mencadangkan.',
               'warning'
             );
           }
