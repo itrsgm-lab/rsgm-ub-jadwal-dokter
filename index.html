@@ -1800,16 +1800,17 @@
       } catch (err) {
         console.error('Gagal menyimpan jadwal ke localStorage:', err);
         try {
+          // Prune oversized data-URL photos if localStorage hits quota limits while keeping compact/external photos
           const compactSchedules = schedules.map((item) => {
             const url = String(item.photoUrl || '');
-            return url.startsWith('data:') ? { ...item, photoUrl: '' } : item;
+            return url.startsWith('data:') && url.length > 28000 ? { ...item, photoUrl: '' } : item;
           });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(compactSchedules));
           savedToStorage = true;
           if (!localStorageQuotaWarned) {
             localStorageQuotaWarned = true;
             showToast(
-              'Kuota penyimpanan browser penuh: foto unggahan besar dilewati, namun perubahan jadwal tetap tersimpan.',
+              'Penyimpanan browser hampir penuh: foto berukuran besar dikosongkan otomatis, data jadwal tetap tersimpan.',
               'warning'
             );
           }
@@ -2632,7 +2633,8 @@
         const img = new Image();
         img.onload = () => {
           try {
-            const maxDim = 320;
+            // Downscale uploaded portraits compactly to fit comfortably inside browser storage with 20+ schedules
+            const maxDim = 160;
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
               if (width > height) {
@@ -2649,7 +2651,7 @@
             const ctx = canvas.getContext('2d');
             if (ctx) {
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              const compressedUrl = canvas.toDataURL('image/jpeg', 0.78);
+              const compressedUrl = canvas.toDataURL('image/jpeg', 0.62);
               document.getElementById('doctor-photo-data').value = compressedUrl;
             } else {
               document.getElementById('doctor-photo-data').value = rawDataUrl;
