@@ -1030,7 +1030,7 @@
     let isCloudConfigExpanded = false;
     let isCloudSyncing = false;
     let lastSyncedSignature = '';
-
+    let localPushCooldownUntil = 0;
     let firestoreReady = false;
     let firestoreAuthInstance = null;
     let firestoreDbInstance = null;
@@ -1466,6 +1466,13 @@
       if (!cloudSyncConfig.endpointUrl) return false;
       if (isCloudSyncing) return false;
 
+      const snapshotSchedules = schedules.map((item) => ({ ...item }));
+      const snapshotTicker = [...tickerMessages];
+      const pushSignature = JSON.stringify({
+        schedules: snapshotSchedules,
+        tickerMessages: snapshotTicker
+      });
+
       isCloudSyncing = true;
       updateCloudBadge('Cloud: Mengirim...', 'syncing');
 
@@ -1474,8 +1481,8 @@
         const payload = {
           updatedAt: new Date().toISOString(),
           hospital: 'RSGM Universitas Brawijaya',
-          schedules,
-          tickerMessages
+          schedules: snapshotSchedules,
+          tickerMessages: snapshotTicker
         };
         const response = await fetch(targetUrl, {
           method: 'PUT',
@@ -1492,7 +1499,9 @@
           throw new Error(errDetail);
         }
 
-        lastSyncedSignature = getDataSignature();
+        if (getDataSignature() === pushSignature) {
+          lastSyncedSignature = pushSignature;
+        }
         updateCloudBadge('Cloud: Tersinkron', 'live');
         if (!silent) {
           showToast('Perubahan jadwal berhasil dikirim ke cloud.', 'success');
@@ -1514,6 +1523,10 @@
     }
 
     async function syncFromCloudNow(showFeedback = false, { forceApply = false } = {}) {
+      if (!forceApply && Date.now() < localPushCooldownUntil) {
+        return false;
+      }
+
       if (!cloudSyncConfig.endpointUrl) {
         if (firestoreReady && firestoreDocRef && firestoreCurrentUser) {
           try {
@@ -1830,6 +1843,7 @@
         renderDisplayView({ preserveScroll: true });
       }
       if (getDataSignature() !== lastSyncedSignature) {
+        localPushCooldownUntil = Date.now() + 3500;
         if (firestoreReady && !isApplyingRemoteFirestore) {
           pushSchedulesToFirestore({ silent: true });
         }
