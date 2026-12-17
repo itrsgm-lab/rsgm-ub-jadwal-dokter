@@ -344,104 +344,104 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             <span id="submit-btn-text">Simpan Jadwal Dokter</span>
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ===================================================================== -->
-<!-- TAMPILAN 1: DISPLAY TV FRONT OFFICE (16:9 LANDSCAPE)                 -->
-<!-- ===================================================================== -->
-<main id="view-display" class="kiosk-16-9 flex flex-col">
-  <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
-    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div class="flex items-center gap-4 min-w-0">
-          <img
-            id="rsgm-header-logo"
-            src="https://rsgm.ub.ac.id/wp-content/uploads/2024/07/Neon-Box-Design-1-scaled.png"
-            alt="Logo RSGM UB"
-            onerror="handleHeaderLogoError(this)"
-            class="h-16 sm:h-20 lg:h-22 w-auto max-w-[190px] object-contain shrink-0 drop-shadow-md"
-          />
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400/20 text-sky-200 border border-sky-400/40">
-                <span class="w-2 h-2 rounded-full bg-ubGold animate-pulseGlow"></span>
-                RSGM Universitas Brawijaya
-              </span>
-              <span class="text-xs font-medium text-amber-200/95 truncate">
-                Jl. Veteran No. 16A, Ketawanggede, Lowokwaru, Kota Malang
-              </span>
-            </div>
-            <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-tight text-white mt-0.5 truncate">
-              Jadwal Pelayanan Dokter RSGM UB
-            </h1>
-          </div>
+          </button>
         </div>
-
-        <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-          <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
-            <div>
-              <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
-                Rabu, 16 Desember 2026
-              </div>
-              <div class="flex items-baseline gap-1">
-                <span id="live-clock" class="font-display font-extrabold text-xl sm:text-2xl lg:text-[26px] tracking-wider text-white tabular-nums">
-                  08:07:00
-                </span>
-                <span class="text-xs font-extrabold text-ubGold">WIB</span>
-              </div>
-            </div>
-            <div class="h-9 w-px bg-white/15 hidden sm:block"></div>
-            <div class="text-right sm:text-left">
-              <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Hari Ini</div>
-              <div id="active-day-badge" class="mt-0.5 inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-ubGold text-ubIndigoDark">
-                Rabu
-              </div>
-            </div>
-          </div>
-
-          <!-- Bilah Kontrol Mode TV Ringkas di Dalam Alur Header -->
-          <div id="kiosk-toolbar" class="hidden w-fit max-w-max items-center gap-1 bg-ubIndigoDark/90 backdrop-blur-md text-white px-2 py-1.5 rounded-xl border border-ubGold/40 shadow-sm shrink-0 self-start lg:self-center">
-            <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1 leading-none">TV</span>
-            <button
-              id="autoscroll-toggle-btn"
-              type="button"
-              onclick="toggleAutoScroll()"
-              class="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] leading-none font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer whitespace-nowrap"
-            >
-              <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span id="autoscroll-label">Scroll: Off</span>
-            </button>
-            <button
-              id="autorotate-toggle-btn"
-              type="button"
-              onclick="toggleAutoRotateTab()"
-              class="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] leading-none font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer whitespace-nowrap"
-            >
-              <span id="autorotate-label">Rotasi: Off</span>
-            </button>
-            <button
-              type="button"
-              onclick="toggleKioskMode(false)"
-              class="inline-flex items-center gap-0.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer whitespace-nowrap"
-            >
-              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      </form>
     </div>
-  </section>
+  </div>
 
-  <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 1: DISPLAY TV FRONT OFFICE (16:9 LANDSCAPE)                 -->
+  <!-- ===================================================================== -->
+  <main id="view-display" class="kiosk-16-9 flex flex-col">
+    <section class="shrink-0 bg-gradient-to-r from-ubIndigoDark via-ubIndigo to-ubRoyal ub-pattern text-white border-b-4 border-ubGold">
+      <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <img
+              id="rsgm-header-logo"
+              src="https://rsgm.ub.ac.id/wp-content/uploads/2024/07/Neon-Box-Design-1-scaled.png"
+              alt="Logo RSGM UB"
+              onerror="handleHeaderLogoError(this)"
+              class="h-16 sm:h-20 lg:h-22 w-auto max-w-[190px] object-contain shrink-0 drop-shadow-md"
+            />
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400/20 text-sky-200 border border-sky-400/40">
+                  <span class="w-2 h-2 rounded-full bg-ubGold animate-pulseGlow"></span>
+                  RSGM Universitas Brawijaya
+                </span>
+                <span class="text-xs font-medium text-amber-200/95 truncate">
+                  Jl. Veteran No. 16A, Ketawanggede, Lowokwaru, Kota Malang
+                </span>
+              </div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-tight text-white mt-0.5 truncate">
+                Jadwal Pelayanan Dokter RSGM UB
+              </h1>
+            </div>
+          </div>
+
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+            <div id="display-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4 shrink-0">
+              <div>
+                <div id="live-day-date" class="text-[11px] font-semibold text-amber-300">
+                  Kamis, 17 Desember 2026
+                </div>
+                <div class="flex items-baseline gap-1">
+                  <span id="live-clock" class="font-display font-extrabold text-xl sm:text-2xl lg:text-[26px] tracking-wider text-white tabular-nums">
+                    08:06:00
+                  </span>
+                  <span class="text-xs font-extrabold text-ubGold">WIB</span>
+                </div>
+              </div>
+              <div class="h-9 w-px bg-white/15 hidden sm:block"></div>
+              <div class="text-right sm:text-left">
+                <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Hari Ini</div>
+                <div id="active-day-badge" class="mt-0.5 inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-ubGold text-ubIndigoDark">
+                  Kamis
+                </div>
+              </div>
+            </div>
+
+            <!-- Bilah Kontrol Mode TV Ringkas di Dalam Alur Header -->
+            <div id="kiosk-toolbar" class="hidden w-fit max-w-max items-center gap-1 bg-ubIndigoDark/90 backdrop-blur-md text-white px-2 py-1.5 rounded-xl border border-ubGold/40 shadow-sm shrink-0 self-start lg:self-center">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-1 leading-none">TV</span>
+              <button
+                id="autoscroll-toggle-btn"
+                type="button"
+                onclick="toggleAutoScroll()"
+                class="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] leading-none font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer whitespace-nowrap"
+              >
+                <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span id="autoscroll-label">Scroll: Off</span>
+              </button>
+              <button
+                id="autorotate-toggle-btn"
+                type="button"
+                onclick="toggleAutoRotateTab()"
+                class="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] leading-none font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer whitespace-nowrap"
+              >
+                <span id="autorotate-label">Rotasi: Off</span>
+              </button>
+              <button
+                type="button"
+                onclick="toggleKioskMode(false)"
+                class="inline-flex items-center gap-0.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer whitespace-nowrap"
+              >
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shrink-0 bg-white border-b border-slate-200/90 shadow-2xs">
       <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="inline-flex bg-ubSurface p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
@@ -473,64 +473,32 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
               <input
-              id="display-search-input"
-              type="text"
-              oninput="renderDisplayView()"
-              placeholder="Cari nama dokter, spesialisasi, atau ruang..."
-              class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
-            />
-          </div>
+                id="display-search-input"
+                type="text"
+                oninput="renderDisplayView()"
+                placeholder="Cari nama dokter, spesialisasi, atau ruang..."
+                class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition"
+              />
+            </div>
 
-          <select
-            id="display-poli-filter"
-            onchange="renderDisplayView()"
-            class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-bold text-ubIndigo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
-          >
-            <option value="ALL">Semua Poliklinik / Spesialisasi</option>
-          </select>
+            <select
+              id="display-poli-filter"
+              onchange="renderDisplayView()"
+              class="px-3.5 py-2 rounded-xl bg-ubSurface border border-slate-300 text-xs sm:text-sm font-bold text-ubIndigo focus:bg-white focus:outline-none focus:ring-2 focus:ring-ubCyan focus:border-ubCyan transition cursor-pointer"
+            >
+              <option value="ALL">Semua Poliklinik / Spesialisasi</option>
+            </select>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div id="display-content-container" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6"></div>
+    <div id="display-content-container" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6"></div>
 
-  <footer class="shrink-0 bg-ubIndigoDark text-white border-t-2 border-ubGold py-2.5 overflow-hidden ticker-wrapper">
-    <div id="ticker-track" class="ticker-track text-xs sm:text-sm font-medium text-amber-100"></div>
-  </footer>
-</main>
-
-  <!-- Bilah Kontrol Mode TV Melayang -->
-  <div id="kiosk-toolbar" class="fixed top-2 right-2 z-50 hidden w-fit max-w-max items-center gap-1 bg-ubIndigoDark/90 hover:bg-ubIndigoDark backdrop-blur-md text-white px-1.5 py-1 rounded-lg border border-ubGold/40 shadow-md transition">
-    <span class="text-[9px] font-extrabold uppercase tracking-wider text-ubGold px-0.5 leading-none">TV</span>
-    <button
-      id="autoscroll-toggle-btn"
-      type="button"
-      onclick="toggleAutoScroll()"
-      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] leading-none font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer whitespace-nowrap"
-    >
-      <span id="autoscroll-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-      <span id="autoscroll-label">Scroll: Off</span>
-    </button>
-    <button
-      id="autorotate-toggle-btn"
-      type="button"
-      onclick="toggleAutoRotateTab()"
-      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] leading-none font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition cursor-pointer whitespace-nowrap"
-    >
-      <span id="autorotate-label">Rotasi: Off</span>
-    </button>
-    <button
-      type="button"
-      onclick="toggleKioskMode(false)"
-      class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] leading-none font-bold bg-ubGold hover:bg-ubAmber text-ubIndigoDark transition cursor-pointer whitespace-nowrap"
-    >
-      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-      <span>Keluar</span>
-    </button>
-  </div>
+    <footer class="shrink-0 bg-ubIndigoDark text-white border-t-2 border-ubGold py-2.5 overflow-hidden ticker-wrapper">
+      <div id="ticker-track" class="ticker-track text-xs sm:text-sm font-medium text-amber-100"></div>
+    </footer>
+  </main>
 
   <!-- ===================================================================== -->
   <!-- TAMPILAN 2: PANEL ADMIN (PENGELOLAAN JADWAL DOKTER RSGM UB)          -->
@@ -780,7 +748,35 @@
             </span>
           </div>
 
-          <div class="space-y-3 mt-3">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600 bg-ubSurface/80 border border-slate-200/80 rounded-xl px-3 py-2 mt-2.5">
+            <span class="truncate">Auto-backup harian cloud: <strong id="cloud-autobackup-status" class="text-ubIndigo">Aktif (1x/hari)</strong></span>
+            <span id="cloud-last-backup-label" class="shrink-0 text-slate-500 font-medium">Belum ada</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <button
+              id="toggle-cloud-config-btn"
+              type="button"
+              onclick="toggleCloudConfigPanel()"
+              class="inline-flex items-center gap-1.5 py-2 px-3 rounded-xl bg-ubIndigo hover:bg-ubRoyal text-white font-bold text-xs transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 text-ubGold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398-.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span id="toggle-cloud-config-label">Atur Endpoint Cloud</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="confirmPullFromCloud()"
+              class="inline-flex items-center gap-1.5 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-ubIndigo font-bold text-xs border border-slate-300 transition cursor-pointer"
+            >
+              <span>Tarik Data Cloud</span>
+            </button>
+          </div>
+
+          <div id="cloud-config-panel" class="hidden space-y-3 mt-3 pt-3 border-t border-slate-100">
             <div>
               <label for="cloud-endpoint-url" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Endpoint JSON Cloud Tambahan (Opsional)
@@ -805,22 +801,13 @@
               />
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onclick="saveCloudSyncConfig()"
-                class="py-2 px-3 rounded-xl bg-ubIndigo hover:bg-ubRoyal text-white font-bold text-xs transition cursor-pointer"
-              >
-                Simpan &amp; Hubungkan
-              </button>
-              <button
-                type="button"
-                onclick="syncFromCloudNow(true)"
-                class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-ubIndigo font-bold text-xs border border-slate-300 transition cursor-pointer"
-              >
-                Tarik Data Cloud
-              </button>
-            </div>
+            <button
+              type="button"
+              onclick="confirmSaveCloudConfig()"
+              class="w-full py-2 px-3 rounded-xl bg-ubIndigo hover:bg-ubRoyal text-white font-bold text-xs transition cursor-pointer"
+            >
+              Simpan &amp; Hubungkan
+            </button>
             <p class="text-[11px] text-slate-500 leading-relaxed">
               Mendukung URL Firebase Realtime Database (<code class="font-mono">.json</code>) maupun endpoint REST JSON (<code class="font-mono">GET</code> / <code class="font-mono">PUT</code>). Pastikan Rules database mengizinkan akses baca/tulis.
             </p>
@@ -842,7 +829,10 @@
     const STORAGE_KEY = 'rsgm_ub_schedules_v2';
     const TICKER_STORAGE_KEY = 'rsgm_ub_ticker_v2';
     const CLOUD_CONFIG_KEY = 'rsgm_ub_cloud_config_v1';
+    const CLOUD_DAILY_BACKUP_KEY = 'rsgm_ub_cloud_daily_backup_v1';
     const CLOUD_POLL_INTERVAL_MS = 10000;
+    const DAILY_BACKUP_CHECK_MS = 60000;
+
     const SPECIALTIES_LIST = [
       'Gigi Umum & Preventif',
       'Konservasi Gigi',
@@ -1036,23 +1026,164 @@
     let adminPageSize = 6;
     let cloudSyncConfig = { endpointUrl: '', writeToken: '' };
     let cloudPollTimer = null;
+    let dailyBackupTimer = null;
+    let isCloudConfigExpanded = false;
     let isCloudSyncing = false;
     let lastSyncedSignature = '';
-    let firestoreDbInstance = null;
+
+    let firestoreReady = false;
     let firestoreAuthInstance = null;
+    let firestoreDbInstance = null;
     let firestoreCurrentUser = null;
     let firestoreDocRef = null;
     let firestoreUnsubscribe = null;
-    let firestoreReady = false;
     let isApplyingRemoteFirestore = false;
 
-    function escapeHtml(value = '') {
-      return String(value)
+    function escapeHtml(unsafeStr = '') {
+      return String(unsafeStr)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&#039;');
+    }
+
+    function getDateStampKey(dateObj = new Date()) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function updateDailyBackupUi() {
+      const statusEl = document.getElementById('cloud-autobackup-status');
+      const lastEl = document.getElementById('cloud-last-backup-label');
+      const hasCloudTarget = Boolean(cloudSyncConfig.endpointUrl || firestoreReady);
+
+      if (statusEl) {
+        statusEl.textContent = hasCloudTarget ? 'Aktif (1x/hari)' : 'Menunggu Cloud';
+        statusEl.className = hasCloudTarget ? 'text-emerald-700 font-bold' : 'text-slate-600 font-semibold';
+      }
+
+      if (!lastEl) return;
+      try {
+        const raw = localStorage.getItem(CLOUD_DAILY_BACKUP_KEY);
+        if (!raw) {
+          lastEl.textContent = 'Belum ada';
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed?.dateStamp) {
+          lastEl.textContent = `Terakhir: ${parsed.dateStamp}`;
+        } else {
+          lastEl.textContent = 'Belum ada';
+        }
+      } catch (_) {
+        lastEl.textContent = 'Belum ada';
+      }
+    }
+
+    function toggleCloudConfigPanel(forceState = null) {
+      isCloudConfigExpanded = typeof forceState === 'boolean' ? forceState : !isCloudConfigExpanded;
+      const panel = document.getElementById('cloud-config-panel');
+      const label = document.getElementById('toggle-cloud-config-label');
+      if (panel) {
+        panel.classList.toggle('hidden', !isCloudConfigExpanded);
+      }
+      if (label) {
+        label.textContent = isCloudConfigExpanded ? 'Tutup Pengaturan' : 'Atur Endpoint Cloud';
+      }
+    }
+
+    function confirmSaveCloudConfig() {
+      const urlInput = document.getElementById('cloud-endpoint-url');
+      const endpointUrl = String(urlInput?.value || '').trim();
+      openConfirmModal({
+        title: 'Simpan & Sinkronkan Cloud',
+        message: endpointUrl
+          ? 'Simpan konfigurasi endpoint cloud dan kirim/sinkronkan data jadwal saat ini ke cloud?'
+          : 'Kosongkan endpoint cloud tambahan dan gunakan penyimpanan lokal / cloud bawaan?',
+        okText: 'Ya, Simpan & Hubungkan',
+        onConfirm: () => {
+          saveCloudSyncConfig();
+          toggleCloudConfigPanel(false);
+        }
+      });
+    }
+
+    function confirmPullFromCloud() {
+      if (!cloudSyncConfig.endpointUrl && !firestoreReady) {
+        showToast('Belum ada endpoint cloud yang terhubung. Klik "Atur Endpoint Cloud" terlebih dahulu.', 'info');
+        return;
+      }
+      openConfirmModal({
+        title: 'Tarik Data dari Cloud',
+        message: 'Tarik data terbaru dari cloud sekarang? Data lokal yang belum tersimpan ke cloud dapat tertimpa jika ada pembaruan di cloud.',
+        okText: 'Ya, Tarik Data',
+        onConfirm: () => {
+          syncFromCloudNow(true, { forceApply: true });
+        }
+      });
+    }
+
+    async function runDailyCloudBackupIfDue({ force = false } = {}) {
+      if (!cloudSyncConfig.endpointUrl && !firestoreReady) {
+        updateDailyBackupUi();
+        return false;
+      }
+
+      const todayStamp = getDateStampKey(new Date());
+      let lastStamp = '';
+      try {
+        const raw = localStorage.getItem(CLOUD_DAILY_BACKUP_KEY);
+        if (raw) {
+          lastStamp = String(JSON.parse(raw)?.dateStamp || '');
+        }
+      } catch (_) {}
+
+      if (!force && lastStamp === todayStamp) {
+        updateDailyBackupUi();
+        return false;
+      }
+
+      let backedUp = false;
+      if (cloudSyncConfig.endpointUrl) {
+        backedUp = await pushSchedulesToCloud({ silent: true });
+      }
+      if (firestoreReady && !isApplyingRemoteFirestore) {
+        const fsOk = await pushSchedulesToFirestore({ silent: true });
+        backedUp = backedUp || fsOk;
+      }
+
+      if (backedUp) {
+        try {
+          localStorage.setItem(
+            CLOUD_DAILY_BACKUP_KEY,
+            JSON.stringify({
+              dateStamp: todayStamp,
+              backedUpAt: new Date().toISOString()
+            })
+          );
+        } catch (err) {
+          console.warn('Gagal menyimpan status auto-backup harian:', err);
+        }
+        updateDailyBackupUi();
+        showToast(`Auto-backup harian ke cloud berhasil (${todayStamp}).`, 'info');
+      }
+      return backedUp;
+    }
+
+    function setupDailyCloudBackupScheduler() {
+      updateDailyBackupUi();
+      if (dailyBackupTimer) {
+        clearInterval(dailyBackupTimer);
+        dailyBackupTimer = null;
+      }
+      dailyBackupTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          runDailyCloudBackupIfDue({ force: false });
+        }
+      }, DAILY_BACKUP_CHECK_MS);
     }
 
     function getInitialsFromName(name = '') {
@@ -1274,6 +1405,7 @@
       } else {
         updateCloudBadge('Lokal Saja', 'local');
       }
+      updateDailyBackupUi();
     }
 
     function saveCloudSyncConfig() {
@@ -1290,16 +1422,13 @@
       }
 
       setupCloudPolling();
-      if (endpointUrl) {
-        updateCloudBadge('Cloud: Menyinkronkan...', 'syncing');
-        pushSchedulesToCloud({ silent: false });
-      } else if (firestoreReady) {
-        updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
-        pushSchedulesToFirestore({ silent: false });
-        showToast('Memakai sinkronisasi cloud real-time bawaan.', 'info');
+      setupDailyCloudBackupScheduler();
+      if (cloudSyncConfig.endpointUrl) {
+        syncFromCloudNow(false, { forceApply: true }).then(() => {
+          runDailyCloudBackupIfDue({ force: false });
+        });
       } else {
-        updateCloudBadge('Lokal Saja', 'local');
-        showToast('Endpoint tambahan dikosongkan; aplikasi memakai penyimpanan lokal.', 'info');
+        updateDailyBackupUi();
       }
     }
 
@@ -1574,12 +1703,14 @@
         const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
         if (!rawConfig) {
           if (!cloudSyncConfig.endpointUrl) updateCloudBadge('Lokal Saja', 'local');
+          updateDailyBackupUi();
           return;
         }
 
         const parsedConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
         if (!parsedConfig || !parsedConfig.apiKey) {
           if (!cloudSyncConfig.endpointUrl) updateCloudBadge('Lokal Saja', 'local');
+          updateDailyBackupUi();
           return;
         }
 
@@ -1619,6 +1750,7 @@
         if (!cloudSyncConfig.endpointUrl) {
           updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
         }
+        updateDailyBackupUi();
 
         if (firestoreUnsubscribe) {
           firestoreUnsubscribe();
@@ -1655,6 +1787,7 @@
         if (!cloudSyncConfig.endpointUrl) {
           updateCloudBadge('Lokal Saja', 'local');
         }
+        updateDailyBackupUi();
       }
     }
 
@@ -1928,6 +2061,7 @@
         }
         renderAdminTable();
         refreshPhotoPreview();
+        updateDailyBackupUi();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2960,18 +3094,7 @@
             return;
           }
 
-          schedules = importedList.map((item, idx) => ({
-            id: String(item.id || `ub-imp-${Date.now()}-${idx}`),
-            doctorName: String(item.doctorName || '').trim(),
-            poliklinik: String(item.poliklinik || SPECIALTIES_LIST[0]).trim(),
-            room: normalizeRoomOption(item.room),
-            day: DAYS_ORDER.includes(item.day) ? item.day : 'Senin',
-            startTime: String(item.startTime || '08:00'),
-            endTime: String(item.endTime || '12:00'),
-            status: STATUS_CYCLE.includes(item.status) ? item.status : 'Terjadwal',
-            photoUrl: String(item.photoUrl || ''),
-            notes: String(item.notes || '')
-          })).filter((item) => item.doctorName && item.room);
+          schedules = normalizeImportedScheduleList(importedList);
 
           if (Array.isArray(parsed?.tickerMessages) && parsed.tickerMessages.length > 0) {
             tickerMessages = parsed.tickerMessages.map((m) => String(m).trim()).filter(Boolean);
@@ -3031,8 +3154,11 @@
       renderAdminTable();
       refreshPhotoPreview();
       setupCloudPolling();
+      setupDailyCloudBackupScheduler();
       if (cloudSyncConfig.endpointUrl) {
-        syncFromCloudNow(false, { forceApply: true });
+        syncFromCloudNow(false, { forceApply: true }).then(() => {
+          runDailyCloudBackupIfDue({ force: false });
+        });
       }
 
       if (window.location.hash.toLowerCase() === '#admin') {
@@ -3061,6 +3187,8 @@
         if (currentView === 'display') {
           renderDisplayView({ preserveScroll: true });
         }
+      } else if (event.key === CLOUD_DAILY_BACKUP_KEY) {
+        updateDailyBackupUi();
       }
     });
 
@@ -3081,8 +3209,11 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && cloudSyncConfig.endpointUrl) {
-        syncFromCloudNow(false);
+      if (document.visibilityState === 'visible') {
+        if (cloudSyncConfig.endpointUrl) {
+          syncFromCloudNow(false);
+        }
+        runDailyCloudBackupIfDue({ force: false });
       }
     });
 
