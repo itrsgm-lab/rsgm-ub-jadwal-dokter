@@ -498,10 +498,10 @@
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Data tersimpan terpusat agar muncul di browser lain, incognito, &amp; TV. Dilengkapi konfirmasi sinkronisasi dan auto-backup harian.
+              Layar Display/TV menarik data otomatis setiap 10 detik. Di Halaman Admin, penarikan otomatis dijeda agar proses edit tidak tertimpa—gunakan tombol di samping untuk tarik/kirim manual kapan saja.
             </p>
             <p id="cloud-last-sync-info" class="text-[11px] text-slate-400 mt-1">
-              Auto-backup harian aktif • Menunggu status sinkronisasi...
+              Menunggu status sinkronisasi...
             </p>
           </div>
 
@@ -512,6 +512,13 @@
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition"
             >
               <span>⚙ Atur Endpoint Cloud</span>
+            </button>
+            <button
+              type="button"
+              onclick="confirmPushToCloud()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition"
+            >
+              <span>↑ Kirim ke Cloud</span>
             </button>
             <button
               type="button"
@@ -866,6 +873,8 @@
     let pendingCloudPushTimer = null;
     let hasPendingCloudPush = false;
     let isCloudSyncRunning = false;
+    let localMutationVersion = 0;
+    let activePullAbortController = null;
 
     let isTvMode = false;
     let autoScrollEnabled = true;
@@ -1253,6 +1262,17 @@
     }
 
     function saveSchedules({ syncCloud = true } = {}) {
+      localMutationVersion += 1;
+      // Batalkan tarikan cloud yang sedang berjalan agar tidak menimpa hasil edit terbaru
+      if (activePullAbortController) {
+        try {
+          activePullAbortController.abort();
+        } catch (abortErr) {
+          // Abaikan error pembatalan
+        }
+        activePullAbortController = null;
+      }
+
       localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
       lastLocalSaveTimestamp = Date.now();
       // Jika admin langsung menambah/mengubah/menghapus jadwal setelah impor JSON,
@@ -1364,6 +1384,16 @@
         localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
       } catch (e) {
         // Abaikan error penyimpanan
+      }
+
+      localMutationVersion += 1;
+      if (activePullAbortController) {
+        try {
+          activePullAbortController.abort();
+        } catch (abortErr) {
+          // Abaikan error pembatalan
+        }
+        activePullAbortController = null;
       }
 
       localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
@@ -1768,8 +1798,18 @@
     function setLastSyncInfo(text) {
       const infoEl = document.getElementById('cloud-last-sync-info');
       if (infoEl) {
-        infoEl.textContent = `Auto-backup harian aktif • ${text}`;
+        infoEl.textContent = text;
       }
+    }
+
+    function isAdminViewActive() {
+      const adminView = document.getElementById('view-admin');
+      return Boolean(adminView && !adminView.classList.contains('hidden'));
+    }
+
+    function isScheduleModalOpen() {
+      const modal = document.getElementById('schedule-modal');
+      return Boolean(modal && !modal.classList.contains('hidden'));
     }
 
     function openCreateScheduleModal() {
@@ -2240,7 +2280,21 @@
         message: 'Ambil data jadwal terbaru dari cloud dan perbarui tampilan lokal?',
         confirmText: 'Tarik Data',
         onConfirm: async () => {
-          await syncFromCloudNow(true);
+          await syncFromCloudNow(true, { allowInAdmin: true });
+        }
+      });
+    }
+
+    function confirmPushToCloud() {
+      openConfirmModal({
+        title: 'Kirim Data ke Cloud',
+        message: `Kirim seluruh data jadwal saat ini (${schedules.length} jadwal) beserta pengumuman ticker ke cloud sekarang?`,
+        confirmText: 'Kirim Sekarang',
+        onConfirm: async () => {
+          localMutationVersion += 1;
+          localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
+          lastLocalSaveTimestamp = Date.now();
+          await pushSchedulesToCloud(true);
         }
       });
     }
@@ -2252,6 +2306,15 @@
       if (pendingCloudPushTimer) {
         clearTimeout(pendingCloudPushTimer);
         pendingCloudPushTimer = null;
+      }
+
+      if (activePullAbortController) {
+        try {
+          activePullAbortController.abort();
+        } catch (abortErr) {
+          // Abaikan error pembatalan
+        }
+        activePullAbortController = null;
       }
 
       if (isCloudSyncRunning) {
@@ -2296,32 +2359,32 @@
 
         const timeStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
         updateCloudBadge('Tersinkron', 'synced');
-        setLastSyncInfo(`Tersimpan ke cloud pukul ${timeStr} WIB`);
+        setLastSyncInfo(`Terkirim ke cloud pukul ${timeStr} WIB`);
         if (showFeedback) {
-          showToast('Data berhasil disinkronkan ke cloud.', 'success');
+          showToast('Data jadwal berhasil dikirim & disinkronkan ke cloud.', 'success');
         }
       } catch (err) {
-        hasPendingCloudPush = true;
         updateCloudBadge('Gangguan', 'error');
         setLastSyncInfo(`Gagal mengirim ke cloud (${err?.message || 'koneksi'})`);
         if (showFeedback) {
-          showToast('Gagal mengirim data ke cloud.', 'error');
+          showToast('Gagal mengirim data ke cloud. Periksa koneksi atau aturan database.', 'error');
         }
       } finally {
         isCloudSyncRunning = false;
         if (hasPendingCloudPush) {
-          setTimeout(() => {
-            if (hasPendingCloudPush && !isCloudSyncRunning) {
-              pushSchedulesToCloud(false);
-            }
-          }, 1000);
+          pushSchedulesToCloud(false);
         }
       }
     }
 
-    async function syncFromCloudNow(showFeedback = false) {
+    async function syncFromCloudNow(showFeedback = false, { allowInAdmin = false } = {}) {
       const targetUrl = buildCloudRequestUrl(cloudConfig.endpointUrl, cloudConfig.token);
       if (!targetUrl || isCloudSyncRunning) return;
+
+      // Di Halaman Admin atau saat modal edit terbuka, hentikan tarikan otomatis agar hasil edit tidak tertimpa
+      if (!showFeedback && (isScheduleModalOpen() || (isAdminViewActive() && !allowInAdmin))) {
+        return;
+      }
 
       const elapsedSinceLocalSave = Date.now() - lastLocalSaveTimestamp;
       const elapsedSinceMajorImport = Date.now() - lastMajorImportTimestamp;
@@ -2337,16 +2400,36 @@
         return;
       }
 
+      const mutationVersionAtStart = localMutationVersion;
+      const controller = new AbortController();
+      activePullAbortController = controller;
+
       isCloudSyncRunning = true;
       updateCloudBadge('Menarik data...', 'syncing');
 
       try {
-        const res = await fetch(targetUrl, { method: 'GET', cache: 'no-store' });
+        const res = await fetch(targetUrl, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller.signal
+        });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
 
         const data = await res.json();
+
+        // Proteksi utama: jika admin melakukan edit/simpan SAAT proses fetch berlangsung, batalkan penerapan data lama
+        if (
+          !showFeedback &&
+          (localMutationVersion !== mutationVersionAtStart ||
+            hasPendingCloudPush ||
+            pendingCloudPushTimer ||
+            isScheduleModalOpen())
+        ) {
+          return;
+        }
+
         const remoteSchedules = Array.isArray(data)
           ? data
           : data && Array.isArray(data.schedules)
@@ -2448,12 +2531,18 @@
           showToast('Data terbaru berhasil ditarik dari cloud.', 'success');
         }
       } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return;
+        }
         updateCloudBadge('Gangguan', 'error');
         setLastSyncInfo(`Gagal menarik data cloud (${err?.message || 'koneksi'})`);
         if (showFeedback) {
           showToast('Gagal menarik data dari cloud.', 'error');
         }
       } finally {
+        if (activePullAbortController === controller) {
+          activePullAbortController = null;
+        }
         isCloudSyncRunning = false;
         if (hasPendingCloudPush) {
           pushSchedulesToCloud(false);
@@ -2678,11 +2767,13 @@
         renderDisplayView();
       }
 
-      runDailyCloudBackupIfNeeded();
-      syncFromCloudNow(false);
+      // Tarik data awal sekali saat halaman dibuka (termasuk saat membuka #admin pertama kali)
+      syncFromCloudNow(false, { allowInAdmin: true });
       setInterval(() => {
-        runDailyCloudBackupIfNeeded();
-        syncFromCloudNow(false);
+        // Polling otomatis hanya menarik data pada layar display (di halaman admin dijeda agar aman saat mengedit)
+        if (!isAdminViewActive()) {
+          syncFromCloudNow(false);
+        }
       }, CLOUD_SYNC_POLL_MS);
     });
   </script>
