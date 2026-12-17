@@ -862,6 +862,7 @@
     let localRevisionMs = 0;
     let lastSyncedSignature = '';
     let lastLocalSaveTimestamp = 0;
+    let lastMajorImportTimestamp = 0;
     let pendingCloudPushTimer = null;
     let hasPendingCloudPush = false;
     let isCloudSyncRunning = false;
@@ -2104,9 +2105,15 @@
               }
 
               currentAdminPage = 1;
-              lastLocalSaveTimestamp = Date.now();
-              localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
+              const nowTs = Date.now();
+              lastLocalSaveTimestamp = nowTs;
+              lastMajorImportTimestamp = nowTs;
+              localRevisionMs = Math.max(nowTs + 5000, (localRevisionMs || 0) + 10000);
+              hasPendingCloudPush = true;
               saveSchedules({ syncCloud: false });
+              localRevisionMs = Math.max(Date.now() + 5000, localRevisionMs);
+              lastLocalSaveTimestamp = Date.now();
+              lastMajorImportTimestamp = Date.now();
               showToast(`Berhasil mengimpor ${schedules.length} jadwal dokter.`, 'success');
               await pushSchedulesToCloud(true);
             }
@@ -2305,8 +2312,17 @@
       const targetUrl = buildCloudRequestUrl(cloudConfig.endpointUrl, cloudConfig.token);
       if (!targetUrl || isCloudSyncRunning) return;
 
-      // Jangan timpa perubahan lokal saat masih ada antrean kirim ke cloud atau baru saja disimpan
-      if (!showFeedback && (hasPendingCloudPush || pendingCloudPushTimer || Date.now() - lastLocalSaveTimestamp < 4000)) {
+      const elapsedSinceLocalSave = Date.now() - lastLocalSaveTimestamp;
+      const elapsedSinceMajorImport = Date.now() - lastMajorImportTimestamp;
+
+      // Jangan timpa perubahan lokal saat masih ada antrean kirim ke cloud atau baru saja mengimpor/menyimpan
+      if (
+        !showFeedback &&
+        (hasPendingCloudPush ||
+          pendingCloudPushTimer ||
+          elapsedSinceLocalSave < 10000 ||
+          elapsedSinceMajorImport < 15000)
+      ) {
         return;
       }
 
