@@ -2357,15 +2357,21 @@
           const remoteRev = Number(data?.updatedAtMs) || (data?.updatedAt ? Date.parse(data.updatedAt) : 0) || 0;
           const isNewerThanLocal = remoteRev > 0 && remoteRev > localRevisionMs;
           const isLocalEmpty = schedules.length === 0;
+          const hasMeaningfulRemoteDiff =
+            remoteSchedules.length > 0 &&
+            (remoteSchedules.length !== schedules.length ||
+              computeDataSignature(remoteSchedules, data?.tickerMessages || tickerMessages) !==
+                computeDataSignature(schedules, tickerMessages));
 
-          if (!showFeedback && !isNewerThanLocal && !isLocalEmpty) {
+          // Jika sinkronisasi otomatis jalan dan tidak ada perubahan baru maupun selisih data berarti, cukup perbarui status
+          if (!showFeedback && !isNewerThanLocal && !isLocalEmpty && !hasMeaningfulRemoteDiff) {
             const timeStrOk = new Date().toLocaleTimeString('id-ID', { hour12: false });
             updateCloudBadge('Tersinkron', 'synced');
             setLastSyncInfo(`Sinkron otomatis aktif • Cek cloud pukul ${timeStrOk} WIB`);
             return;
           }
 
-          if (showFeedback || isNewerThanLocal || isLocalEmpty) {
+          if (showFeedback || isNewerThanLocal || isLocalEmpty || hasMeaningfulRemoteDiff) {
             const hydrated = hydratePhotosFromCache(
               remoteSchedules.map((item, idx) => ({
                 id: item.id || `sch-cld-${idx}`,
@@ -2402,10 +2408,12 @@
                 if (textarea && document.activeElement !== textarea) {
                   textarea.value = tickerMessages.join('\n');
                 }
-                renderTicker();
               }
 
-              const effectiveRev = remoteRev > 0 ? remoteRev : Math.max(Date.now(), (localRevisionMs || 0) + 1);
+              const effectiveRev =
+                remoteRev > 0
+                  ? Math.max(remoteRev, (localRevisionMs || 0) + 1)
+                  : Math.max(Date.now(), (localRevisionMs || 0) + 1);
               localRevisionMs = effectiveRev;
               syncPhotoCacheFromSchedules(schedules);
 
