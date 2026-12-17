@@ -1255,6 +1255,11 @@
     function saveSchedules({ syncCloud = true } = {}) {
       localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
       lastLocalSaveTimestamp = Date.now();
+      // Jika admin langsung menambah/mengubah/menghapus jadwal setelah impor JSON,
+      // lepas masa tunggu impor agar perubahan baru segera dikirim ke cloud.
+      if (syncCloud) {
+        lastMajorImportTimestamp = 0;
+      }
       syncPhotoCacheFromSchedules(schedules);
 
       const payloadObj = {
@@ -1320,7 +1325,9 @@
         }
         pendingCloudPushTimer = setTimeout(() => {
           pendingCloudPushTimer = null;
-          pushSchedulesToCloud(false);
+          if (!isCloudSyncRunning) {
+            pushSchedulesToCloud(false);
+          }
         }, 250);
       }
     }
@@ -2248,6 +2255,10 @@
       }
 
       if (isCloudSyncRunning) {
+        // Pastikan revisi & antrean kirim terbaru tetap tercatat agar tidak hilang
+        // jika ada perubahan susulan (misalnya input jadwal baru sesaat setelah impor).
+        localRevisionMs = Math.max(Date.now(), (localRevisionMs || 0) + 1);
+        lastLocalSaveTimestamp = Date.now();
         hasPendingCloudPush = true;
         return;
       }
