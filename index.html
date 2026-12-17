@@ -1927,30 +1927,15 @@
         savedToStorage = true;
         localStorageQuotaWarned = false;
       } catch (err) {
-        console.error('Gagal menyimpan jadwal ke localStorage:', err);
         try {
-          const compactForLocalStorage = schedules.map((item) => {
+          const withoutInlinePhotos = schedules.map((item) => {
             const url = String(item.photoUrl || '');
-            return url.startsWith('data:') && url.length > 90000 ? { ...item, photoUrl: '' } : item;
+            return url.startsWith('data:') ? { ...item, photoUrl: '' } : item;
           });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(compactForLocalStorage));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutInlinePhotos));
           savedToStorage = true;
-          if (!localStorageQuotaWarned) {
-            localStorageQuotaWarned = true;
-            showToast(
-              'Kuota penyimpanan lokal browser penuh: sebagian foto berukuran besar tidak disimpan ke cache lokal, namun tetap ada di sesi ini, cache foto & cloud.',
-              'warning'
-            );
-          }
         } catch (fallbackErr) {
-          console.error('Fallback penyimpanan lokal juga gagal:', fallbackErr);
-          if (!localStorageQuotaWarned) {
-            localStorageQuotaWarned = true;
-            showToast(
-              'Penyimpanan lokal browser penuh/dibatasi. Perubahan aktif di sesi ini & cloud; gunakan Ekspor JSON untuk mencadangkan.',
-              'warning'
-            );
-          }
+          console.warn('Penyimpanan lokal penuh/dibatasi; data tetap aktif di sesi & cloud:', fallbackErr);
         }
       }
 
@@ -2761,8 +2746,8 @@
         const img = new Image();
         img.onload = () => {
           try {
-            // Downscale uploaded portraits compactly to fit comfortably inside browser storage with 20+ schedules
-            const maxDim = 160;
+            // Keep uploaded portraits compact so multiple doctor photos fit within localStorage quota
+            const maxDim = 128;
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
               if (width > height) {
@@ -2779,7 +2764,7 @@
             const ctx = canvas.getContext('2d');
             if (ctx) {
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              const compressedUrl = canvas.toDataURL('image/jpeg', 0.62);
+              const compressedUrl = canvas.toDataURL('image/jpeg', 0.55);
               document.getElementById('doctor-photo-data').value = compressedUrl;
             } else {
               document.getElementById('doctor-photo-data').value = rawDataUrl;
