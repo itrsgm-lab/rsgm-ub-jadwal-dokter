@@ -36,11 +36,24 @@
 
     .display-canvas {
       background:
-        radial-gradient(circle at 86% 6%, rgba(245, 184, 0, 0.14), transparent 34%),
-        radial-gradient(circle at 10% 94%, rgba(56, 189, 248, 0.10), transparent 38%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 18%),
-        linear-gradient(140deg, #060d24 0%, #0b163d 52%, #102054 100%);
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 12% 88%, rgba(245, 184, 0, 0.11), transparent 38%),
+        linear-gradient(155deg, #102157 0%, #142a6b 50%, #0e1d4a 100%);
       color: #f8fafc;
+    }
+
+    .display-header-bar {
+      background:
+        radial-gradient(circle at 12% 50%, rgba(245, 184, 0, 0.12), transparent 34%),
+        linear-gradient(90deg, #030714 0%, #071029 52%, #04091a 100%);
+      border-bottom: 2px solid rgba(245, 184, 0, 0.72);
+      box-shadow: 0 12px 32px -10px rgba(2, 6, 23, 0.9);
+    }
+
+    .display-footer-bar {
+      background: linear-gradient(90deg, #030714 0%, #071029 50%, #030714 100%);
+      border-top: 2px solid rgba(245, 184, 0, 0.68);
+      box-shadow: 0 -10px 28px -10px rgba(2, 6, 23, 0.85);
     }
 
     .logo-frame {
@@ -166,9 +179,9 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: LAYAR DISPLAY FRONT OFFICE & TV (16:9 LANDSCAPE)              -->
   <!-- ===================================================================== -->
-  <section id="view-display" class="display-canvas min-h-screen flex flex-col justify-between">
-    <!-- Top Header -->
-    <header class="px-4 sm:px-6 lg:px-8 pt-3.5 sm:pt-4 pb-3 border-b border-white/10 bg-[#060d24]/60 backdrop-blur-md">
+  <section id="view-display" class="display-canvas h-screen h-[100dvh] overflow-hidden flex flex-col">
+    <!-- Top Header (Tetap di Atas / Fixed dalam Viewport) -->
+    <header class="display-header-bar shrink-0 z-20 px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
       <div class="display-shell flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div class="logo-frame flex items-center justify-center shrink-0 h-12 sm:h-14">
@@ -248,8 +261,8 @@
       </div>
     </header>
 
-    <!-- Filter & Tab Bar -->
-    <div class="non-tv-only px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 bg-white/[0.04] border-b border-white/10">
+    <!-- Filter & Tab Bar (Tetap di Bawah Header saat di luar Mode TV) -->
+    <div class="non-tv-only shrink-0 z-10 px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 bg-[#091538]/90 backdrop-blur-md border-b border-white/10">
       <div class="display-shell flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 sm:gap-2 bg-[#070f2b]/70 p-1 rounded-xl border border-white/10 flex-wrap">
           <button
@@ -289,13 +302,13 @@
       </div>
     </div>
 
-    <!-- Main Display Content -->
-    <main id="display-content-container" class="flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 overflow-y-auto custom-scroll">
+    <!-- Main Display Content (Area Scroll Independen) -->
+    <main id="display-content-container" class="flex-1 min-h-0 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 overflow-y-auto custom-scroll">
       <!-- Dirender dinamis oleh JavaScript -->
     </main>
 
-    <!-- Ticker Pengumuman Footer -->
-    <footer class="bg-[#070f2b] border-t border-[#f5b800]/30 py-2 sm:py-2.5 overflow-hidden">
+    <!-- Ticker Pengumuman Footer (Tetap di Bawah / Tidak Ikut Scroll) -->
+    <footer class="display-footer-bar shrink-0 z-20 py-2 sm:py-2.5 overflow-hidden">
       <div class="display-shell flex items-center px-3 sm:px-0">
         <div class="shrink-0 px-3 sm:px-4 py-1 mr-3 rounded-lg bg-[#f5b800] text-[#0c1844] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider z-10">
           Info Layanan
@@ -904,9 +917,18 @@
     let autoScrollEnabled = true;
     let autoScrollRafId = null;
     let autoScrollPausedUntil = 0;
-    let autoScrollDirection = 1;
+    let autoScrollLastTimestamp = 0;
+    let autoScrollFloatPos = 0;
+    let autoScrollPhase = 'pause-top';
+    let autoScrollReturnStartMs = 0;
+    let autoScrollReturnFrom = 0;
     let tabRotationEnabled = false;
     let tabRotationTimerId = null;
+
+    const AUTO_SCROLL_SPEED_PX_PER_SEC = 28;
+    const AUTO_SCROLL_TOP_PAUSE_MS = 3200;
+    const AUTO_SCROLL_BOTTOM_PAUSE_MS = 3500;
+    const AUTO_SCROLL_RETURN_DURATION_MS = 1400;
 
     let cloudConfig = {
       endpointUrl: DEFAULT_CLOUD_ENDPOINT,
@@ -1734,6 +1756,14 @@
       }
 
       renderDisplayView();
+
+      const container = document.getElementById('display-content-container');
+      if (container) {
+        container.scrollTop = 0;
+      }
+      if (isTvMode && autoScrollEnabled) {
+        startAutoScroll();
+      }
     }
 
     function renderAdminTable() {
@@ -2807,30 +2837,80 @@
         cancelAnimationFrame(autoScrollRafId);
         autoScrollRafId = null;
       }
+      autoScrollLastTimestamp = 0;
     }
 
     function startAutoScroll() {
       stopAutoScroll();
       if (!isTvMode || !autoScrollEnabled) return;
 
+      const initContainer = document.getElementById('display-content-container');
+      const initTarget =
+        initContainer && initContainer.scrollHeight > initContainer.clientHeight + 4
+          ? initContainer
+          : document.scrollingElement || document.documentElement;
+
+      autoScrollFloatPos = initTarget ? initTarget.scrollTop : 0;
+      autoScrollPhase = autoScrollFloatPos <= 2 ? 'pause-top' : 'down';
+      autoScrollPausedUntil = performance.now() + AUTO_SCROLL_TOP_PAUSE_MS;
+      autoScrollLastTimestamp = 0;
+
       const step = (timestamp) => {
         if (!isTvMode || !autoScrollEnabled) return;
+
+        const dt = autoScrollLastTimestamp
+          ? Math.min((timestamp - autoScrollLastTimestamp) / 1000, 0.1)
+          : 0;
+        autoScrollLastTimestamp = timestamp;
+
         const container = document.getElementById('display-content-container');
         const useContainer = container && container.scrollHeight > container.clientHeight + 4;
         const target = useContainer ? container : document.scrollingElement || document.documentElement;
 
-        if (target && timestamp >= autoScrollPausedUntil) {
+        if (target) {
           const maxScroll = Math.max(0, target.scrollHeight - target.clientHeight);
-          if (maxScroll > 4) {
-            target.scrollTop += autoScrollDirection * 0.65;
-            if (target.scrollTop >= maxScroll - 2) {
+          if (maxScroll <= 4) {
+            autoScrollFloatPos = 0;
+            autoScrollPhase = 'pause-top';
+            autoScrollPausedUntil = timestamp + AUTO_SCROLL_TOP_PAUSE_MS;
+          } else if (autoScrollPhase === 'pause-top') {
+            if (timestamp >= autoScrollPausedUntil) {
+              autoScrollFloatPos = target.scrollTop;
+              autoScrollPhase = 'down';
+            }
+          } else if (autoScrollPhase === 'down') {
+            autoScrollFloatPos += AUTO_SCROLL_SPEED_PX_PER_SEC * dt;
+            if (autoScrollFloatPos >= maxScroll - 1) {
+              autoScrollFloatPos = maxScroll;
               target.scrollTop = maxScroll;
-              autoScrollDirection = -1;
-              autoScrollPausedUntil = timestamp + 1800;
-            } else if (target.scrollTop <= 0) {
+              autoScrollPhase = 'pause-bottom';
+              autoScrollPausedUntil = timestamp + AUTO_SCROLL_BOTTOM_PAUSE_MS;
+            } else {
+              target.scrollTop = autoScrollFloatPos;
+            }
+          } else if (autoScrollPhase === 'pause-bottom') {
+            if (timestamp >= autoScrollPausedUntil) {
+              autoScrollPhase = 'return-top';
+              autoScrollReturnStartMs = timestamp;
+              autoScrollReturnFrom = target.scrollTop;
+            }
+          } else if (autoScrollPhase === 'return-top') {
+            const progress = Math.min(
+              1,
+              (timestamp - autoScrollReturnStartMs) / AUTO_SCROLL_RETURN_DURATION_MS
+            );
+            const eased =
+              progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+            autoScrollFloatPos = autoScrollReturnFrom * (1 - eased);
+            target.scrollTop = autoScrollFloatPos;
+
+            if (progress >= 1) {
               target.scrollTop = 0;
-              autoScrollDirection = 1;
-              autoScrollPausedUntil = timestamp + 1400;
+              autoScrollFloatPos = 0;
+              autoScrollPhase = 'pause-top';
+              autoScrollPausedUntil = timestamp + AUTO_SCROLL_TOP_PAUSE_MS;
             }
           }
         }
@@ -2921,6 +3001,7 @@
         navigateTo('admin');
       } else {
         renderDisplayView();
+        openTvMode();
       }
 
       // Tarik data awal sekali saat halaman dibuka (termasuk saat membuka #admin pertama kali)
