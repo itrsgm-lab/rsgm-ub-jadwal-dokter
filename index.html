@@ -828,6 +828,8 @@
   <script>
     const STORAGE_KEY = 'rsgm_ub_schedules_v2';
     const TICKER_STORAGE_KEY = 'rsgm_ub_ticker_v2';
+    const META_STORAGE_KEY = 'rsgm_ub_data_meta_v1';
+    const PHOTO_CACHE_STORAGE_KEY = 'rsgm_ub_photo_cache_v1';
     const CLOUD_CONFIG_KEY = 'rsgm_ub_cloud_config_v1';
     const CLOUD_DAILY_BACKUP_KEY = 'rsgm_ub_cloud_daily_backup_v1';
     const CLOUD_POLL_INTERVAL_MS = 10000;
@@ -1012,6 +1014,9 @@
 
     let schedules = [];
     let tickerMessages = [...DEFAULT_TICKER_MESSAGES];
+    let localUpdatedAtMs = 0;
+    let remoteUpdatedAtMs = 0;
+    let photoCacheMap = new Map();
     let currentView = 'display';
     let currentDisplayTab = 'today';
     let isKioskMode = false;
@@ -1339,29 +1344,113 @@
       return JSON.stringify({ schedules, tickerMessages });
     }
 
-    function updateCloudBadge(statusText, tone = 'local') {
+    function updateCloudBadge(labelText = '', mode = 'local') {
       const labelEl = document.getElementById('cloud-sync-label');
       const dotEl = document.getElementById('cloud-sync-dot');
       const pillEl = document.getElementById('cloud-mode-pill');
 
-      if (labelEl) labelEl.textContent = statusText;
-      if (dotEl) {
-        if (tone === 'live') dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulseGlow';
-        else if (tone === 'syncing') dotEl.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
-        else if (tone === 'error') dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
-        else dotEl.className = 'w-2 h-2 rounded-full bg-amber-300';
+      if (labelEl && labelText) {
+        labelEl.textContent = labelText;
       }
+
+      if (dotEl) {
+        if (mode === 'live') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        } else if (mode === 'syncing') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-sky-300 animate-ping';
+        } else if (mode === 'error') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
+        } else {
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-300';
+        }
+      }
+
       if (pillEl) {
-        if (tone === 'live' || tone === 'syncing') {
+        if (mode === 'live') {
           pillEl.textContent = 'Cloud Aktif';
           pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
-        } else if (tone === 'error') {
-          pillEl.textContent = 'Cloud Gangguan';
-          pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800';
-        } else {
-          pillEl.textContent = 'Mode Lokal';
+        } else if (mode === 'syncing') {
+          pillEl.textContent = 'Menyinkronkan...';
           pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-ubCyanDark';
+        } else if (mode === 'error') {
+          pillEl.textContent = 'Gangguan Cloud';
+          pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+        } else {
+          pillEl.textContent = 'Lokal Saja';
+          pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
         }
+      }
+    }
+
+    function normalizeDoctorPhotoKey(doctorName = '', poliklinik = '') {
+      return `${String(doctorName || '').trim().toLowerCase()}|${String(poliklinik || '').trim().toLowerCase()}`;
+    }
+
+    function loadPhotoCache() {
+      photoCacheMap = new Map();
+      try {
+        const raw = localStorage.getItem(PHOTO_CACHE_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.entries(parsed).forEach(([key, url]) => {
+            const cleanUrl = String(url || '').trim();
+            if (key && (cleanUrl.startsWith('data:image/') || cleanUrl.startsWith('https://') || cleanUrl.startsWith('http://'))) {
+              photoCacheMap.set(key, cleanUrl);
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Gagal memuat cache foto dokter:', err);
+      }
+    }
+
+    function persistPhotoCache() {
+      try {
+        const obj = {};
+        photoCacheMap.forEach((url, key) => {
+          obj[key] = url;
+        });
+        localStorage.setItem(PHOTO_CACHE_STORAGE_KEY, JSON.stringify(obj));
+      } catch (err) {
+        console.warn('Cache foto lokal penuh:', err);
+      }
+    }
+
+    function syncPhotoCacheFromSchedules(list) {
+      if (!Array.isArray(list)) return;
+      let changed = false;
+      list.forEach((item) => {
+        const url = String(item?.photoUrl || '').trim();
+        if (!item?.doctorName || !url) return;
+        const key = normalizeDoctorPhotoKey(item.doctorName, item.poliklinik);
+        if (photoCacheMap.get(key) !== url) {
+          photoCacheMap.set(key, url);
+          changed = true;
+        }
+      });
+      if (changed) {
+        persistPhotoCache();
+      }
+    }
+
+    function hydrateMissingPhotosFromCache(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((item) => {
+        const currentUrl = String(item?.photoUrl || '').trim();
+        if (currentUrl) return item;
+        const key = normalizeDoctorPhotoKey(item?.doctorName, item?.poliklinik);
+        const cached = photoCacheMap.get(key);
+        return cached ? { ...item, photoUrl: cached } : item;
+      });
+    }
+
+    function persistDataMeta(updatedAtMsValue) {
+      localUpdatedAtMs = Math.max(Number(updatedAtMsValue) || 0, Date.now());
+      try {
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify({ updatedAtMs: localUpdatedAtMs }));
+      } catch (err) {
+        console.warn('Gagal menyimpan metadata revisi lokal:', err);
       }
     }
 
@@ -1468,6 +1557,7 @@
 
       const snapshotSchedules = schedules.map((item) => ({ ...item }));
       const snapshotTicker = [...tickerMessages];
+      const pushUpdatedAtMs = Math.max(localUpdatedAtMs || Date.now(), remoteUpdatedAtMs || 0);
       const pushSignature = JSON.stringify({
         schedules: snapshotSchedules,
         tickerMessages: snapshotTicker
@@ -1479,7 +1569,8 @@
       try {
         const targetUrl = buildCloudTargetUrl(cloudSyncConfig.endpointUrl, cloudSyncConfig.writeToken);
         const payload = {
-          updatedAt: new Date().toISOString(),
+          updatedAt: new Date(pushUpdatedAtMs).toISOString(),
+          updatedAtMs: pushUpdatedAtMs,
           hospital: 'RSGM Universitas Brawijaya',
           schedules: snapshotSchedules,
           tickerMessages: snapshotTicker
@@ -1499,6 +1590,7 @@
           throw new Error(errDetail);
         }
 
+        remoteUpdatedAtMs = Math.max(remoteUpdatedAtMs, pushUpdatedAtMs);
         if (getDataSignature() === pushSignature) {
           lastSyncedSignature = pushSignature;
         }
@@ -1628,7 +1720,17 @@
 
       if (!remoteSchedulesRaw) return false;
 
-      const normalizedRemoteSchedules = normalizeImportedScheduleList(remoteSchedulesRaw);
+      const parsedRemoteTs = Number(remoteRecord.updatedAtMs) || Date.parse(String(remoteRecord.updatedAt || '')) || 0;
+      if (!forceApply && Date.now() < localPushCooldownUntil) {
+        return false;
+      }
+      if (!forceApply && localUpdatedAtMs > 0 && parsedRemoteTs > 0 && parsedRemoteTs < localUpdatedAtMs) {
+        return false;
+      }
+
+      const normalizedRemoteSchedules = hydrateMissingPhotosFromCache(
+        normalizeImportedScheduleList(remoteSchedulesRaw)
+      );
       const remoteTickerRaw = Array.isArray(remoteRecord.tickerMessages)
         ? remoteRecord.tickerMessages.map((m) => String(m).trim()).filter(Boolean)
         : null;
@@ -1645,6 +1747,7 @@
         isApplyingRemoteFirestore = true;
         try {
           schedules = normalizedRemoteSchedules;
+          syncPhotoCacheFromSchedules(schedules);
           if (remoteTickerRaw && remoteTickerRaw.length > 0) {
             tickerMessages = remoteTickerRaw;
             try {
@@ -1660,6 +1763,11 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules));
           } catch (err) {
             console.error(err);
+          }
+
+          if (parsedRemoteTs > 0) {
+            remoteUpdatedAtMs = Math.max(remoteUpdatedAtMs, parsedRemoteTs);
+            persistDataMeta(Math.max(localUpdatedAtMs, parsedRemoteTs));
           }
 
           if (currentView === 'display') {
@@ -1687,10 +1795,12 @@
 
       try {
         const { setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const pushUpdatedAtMs = Math.max(localUpdatedAtMs || Date.now(), remoteUpdatedAtMs || 0);
         await setDoc(
           firestoreDocRef,
           {
-            updatedAt: new Date().toISOString(),
+            updatedAt: new Date(pushUpdatedAtMs).toISOString(),
+            updatedAtMs: pushUpdatedAtMs,
             updatedBy: firestoreCurrentUser.uid,
             hospital: 'RSGM Universitas Brawijaya',
             schedules,
@@ -1698,6 +1808,7 @@
           },
           { merge: true }
         );
+        remoteUpdatedAtMs = Math.max(remoteUpdatedAtMs, pushUpdatedAtMs);
         lastSyncedSignature = getDataSignature();
         updateCloudBadge('Cloud: Aktif (Real-Time)', 'live');
         if (!silent) {
@@ -1805,6 +1916,11 @@
     }
 
     function saveSchedules({ notifyDisplay = true } = {}) {
+      syncPhotoCacheFromSchedules(schedules);
+      if (!isApplyingRemoteFirestore) {
+        persistDataMeta(Date.now());
+      }
+
       let savedToStorage = false;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules));
@@ -1813,7 +1929,6 @@
       } catch (err) {
         console.error('Gagal menyimpan jadwal ke localStorage:', err);
         try {
-          // Only strip oversized data-URL photos from the localStorage copy while keeping in-memory & cloud photos intact
           const compactForLocalStorage = schedules.map((item) => {
             const url = String(item.photoUrl || '');
             return url.startsWith('data:') && url.length > 90000 ? { ...item, photoUrl: '' } : item;
@@ -1823,7 +1938,7 @@
           if (!localStorageQuotaWarned) {
             localStorageQuotaWarned = true;
             showToast(
-              'Kuota penyimpanan lokal browser penuh: sebagian foto berukuran besar tidak disimpan ke cache lokal, namun tetap ada di sesi ini & cloud.',
+              'Kuota penyimpanan lokal browser penuh: sebagian foto berukuran besar tidak disimpan ke cache lokal, namun tetap ada di sesi ini, cache foto & cloud.',
               'warning'
             );
           }
@@ -1843,7 +1958,7 @@
         renderDisplayView({ preserveScroll: true });
       }
       if (getDataSignature() !== lastSyncedSignature) {
-        localPushCooldownUntil = Date.now() + 3500;
+        localPushCooldownUntil = Date.now() + 8000;
         if (firestoreReady && !isApplyingRemoteFirestore) {
           pushSchedulesToFirestore({ silent: true });
         }
@@ -1902,6 +2017,15 @@
     }
 
     function loadSchedules({ showToastOnSync = false } = {}) {
+      loadPhotoCache();
+      try {
+        const rawMeta = localStorage.getItem(META_STORAGE_KEY);
+        if (rawMeta) {
+          const parsedMeta = JSON.parse(rawMeta);
+          localUpdatedAtMs = Number(parsedMeta?.updatedAtMs) || 0;
+        }
+      } catch (_) {}
+
       let loadedSchedules = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1909,7 +2033,7 @@
           const parsed = JSON.parse(raw);
           const list = Array.isArray(parsed) ? parsed : parsed?.schedules;
           if (Array.isArray(list)) {
-            loadedSchedules = normalizeImportedScheduleList(list);
+            loadedSchedules = hydrateMissingPhotosFromCache(normalizeImportedScheduleList(list));
           }
         }
       } catch (err) {
@@ -1919,19 +2043,9 @@
       schedules =
         loadedSchedules && loadedSchedules.length > 0
           ? loadedSchedules
-          : DEFAULT_SCHEDULES.map((item) => ({ ...item }));
+          : hydrateMissingPhotosFromCache(DEFAULT_SCHEDULES.map((item) => ({ ...item })));
 
-      try {
-        const rawTicker = localStorage.getItem(TICKER_STORAGE_KEY);
-        if (rawTicker) {
-          const parsedTicker = JSON.parse(rawTicker);
-          if (Array.isArray(parsedTicker) && parsedTicker.length > 0) {
-            tickerMessages = parsedTicker.map((m) => String(m).trim()).filter(Boolean);
-          }
-        }
-      } catch (err) {
-        console.error('Gagal memuat ticker dari localStorage:', err);
-      }
+      syncPhotoCacheFromSchedules(schedules);
 
       if (!Array.isArray(tickerMessages) || tickerMessages.length === 0) {
         tickerMessages = [...DEFAULT_TICKER_MESSAGES];
