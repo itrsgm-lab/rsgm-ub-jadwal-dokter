@@ -325,7 +325,7 @@
           </button>
           <label class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
             <span>↑ Impor JSON</span>
-            <input type="file" id="import-json-input" accept="application/json,.json" onchange="importSchedulesJSON(event)" class="hidden" />
+            <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" />
           </label>
           <button
             type="button"
@@ -1690,6 +1690,390 @@
       }
     }
 
+    function openCreateScheduleModal() {
+      const modal = document.getElementById('schedule-modal');
+      const titleEl = document.getElementById('modal-form-title');
+      const form = document.getElementById('schedule-form');
+      if (!modal || !titleEl || !form) return;
+
+      form.reset();
+      document.getElementById('edit-schedule-id').value = '';
+      document.getElementById('doctor-photo-data').value = '';
+      document.getElementById('doctor-photo-url').value = '';
+      document.getElementById('doctor-day').value = getIndonesianDayName(new Date()) === 'Minggu' ? 'Senin' : getIndonesianDayName(new Date());
+      document.getElementById('doctor-start-time').value = '08:00';
+      document.getElementById('doctor-end-time').value = '12:00';
+      document.getElementById('doctor-room').value = ROOM_OPTIONS[0];
+      document.getElementById('doctor-status').value = 'Terjadwal';
+
+      titleEl.textContent = 'Tambah Jadwal Dokter';
+      refreshPhotoPreview();
+      modal.classList.remove('hidden');
+    }
+
+    function closeScheduleModal() {
+      const modal = document.getElementById('schedule-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function startEditSchedule(scheduleId) {
+      const target = schedules.find((d) => String(d.id) === String(scheduleId));
+      if (!target) {
+        showToast('Data jadwal tidak ditemukan.', 'error');
+        return;
+      }
+
+      const modal = document.getElementById('schedule-modal');
+      const titleEl = document.getElementById('modal-form-title');
+      if (!modal || !titleEl) return;
+
+      document.getElementById('edit-schedule-id').value = target.id;
+      document.getElementById('doctor-name').value = target.doctorName || '';
+      document.getElementById('doctor-poliklinik').value = SPECIALTY_OPTIONS.includes(target.poliklinik)
+        ? target.poliklinik
+        : SPECIALTY_OPTIONS[0];
+      document.getElementById('doctor-day').value = DAYS_ORDER.includes(target.day) ? target.day : 'Senin';
+      document.getElementById('doctor-start-time').value = target.startTime || '08:00';
+      document.getElementById('doctor-end-time').value = target.endTime || '12:00';
+      document.getElementById('doctor-room').value = normalizeRoomOption(target.room);
+      document.getElementById('doctor-status').value = target.status || 'Terjadwal';
+      document.getElementById('doctor-notes').value = target.notes || '';
+
+      const rawPhoto = String(target.photoUrl || '').trim();
+      if (rawPhoto.startsWith('data:image/')) {
+        document.getElementById('doctor-photo-data').value = rawPhoto;
+        document.getElementById('doctor-photo-url').value = '';
+      } else {
+        document.getElementById('doctor-photo-data').value = '';
+        document.getElementById('doctor-photo-url').value = rawPhoto;
+      }
+
+      titleEl.textContent = 'Edit Jadwal Dokter';
+      refreshPhotoPreview();
+      modal.classList.remove('hidden');
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const editId = (document.getElementById('edit-schedule-id')?.value || '').trim();
+      const doctorName = (document.getElementById('doctor-name')?.value || '').trim();
+      const poliklinik = (document.getElementById('doctor-poliklinik')?.value || '').trim() || SPECIALTY_OPTIONS[0];
+      const day = (document.getElementById('doctor-day')?.value || '').trim() || 'Senin';
+      const startTime = (document.getElementById('doctor-start-time')?.value || '').trim() || '08:00';
+      const endTime = (document.getElementById('doctor-end-time')?.value || '').trim() || '12:00';
+      const room = normalizeRoomOption(document.getElementById('doctor-room')?.value || ROOM_OPTIONS[0]);
+      const status = (document.getElementById('doctor-status')?.value || '').trim() || 'Terjadwal';
+      const notes = (document.getElementById('doctor-notes')?.value || '').trim();
+
+      const customData = (document.getElementById('doctor-photo-data')?.value || '').trim();
+      const urlInput = normalizePhotoSourceUrl((document.getElementById('doctor-photo-url')?.value || '').trim());
+      const photoUrl = customData || urlInput;
+
+      if (!doctorName) {
+        showToast('Nama dokter wajib diisi.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = schedules.findIndex((d) => String(d.id) === String(editId));
+        if (idx !== -1) {
+          schedules[idx] = {
+            ...schedules[idx],
+            doctorName,
+            poliklinik,
+            day,
+            startTime,
+            endTime,
+            room,
+            status,
+            photoUrl,
+            notes
+          };
+          showToast('Jadwal dokter berhasil diperbarui.', 'success');
+        }
+      } else {
+        const newEntry = {
+          id: 'sch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          doctorName,
+          poliklinik,
+          day,
+          startTime,
+          endTime,
+          room,
+          status,
+          photoUrl,
+          notes
+        };
+        schedules.unshift(newEntry);
+        currentAdminPage = 1;
+        showToast('Jadwal dokter baru berhasil ditambahkan.', 'success');
+      }
+
+      closeScheduleModal();
+      saveSchedules({ syncCloud: true });
+    }
+
+    function duplicateSchedule(scheduleId) {
+      const source = schedules.find((d) => String(d.id) === String(scheduleId));
+      if (!source) return;
+
+      const copyItem = {
+        ...source,
+        id: 'sch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        doctorName: source.doctorName
+      };
+      schedules.unshift(copyItem);
+      currentAdminPage = 1;
+      showToast(`Jadwal ${source.doctorName} diduplikasi.`, 'success');
+      saveSchedules({ syncCloud: true });
+    }
+
+    function cycleScheduleStatus(scheduleId) {
+      const order = ['Terjadwal', 'Sedang Pelayanan', 'Selesai', 'Tunda / Izin'];
+      const target = schedules.find((d) => String(d.id) === String(scheduleId));
+      if (!target) return;
+
+      const currIdx = order.indexOf(target.status || 'Terjadwal');
+      target.status = order[(currIdx + 1) % order.length];
+      showToast(`Status ${target.doctorName}: ${target.status}`, 'info');
+      saveSchedules({ syncCloud: true });
+    }
+
+    function deleteSchedule(scheduleId) {
+      const target = schedules.find((d) => String(d.id) === String(scheduleId));
+      if (!target) return;
+
+      openConfirmModal({
+        title: 'Hapus Jadwal Dokter',
+        message: `Hapus jadwal praktik ${target.doctorName} (${target.day}, ${target.startTime}–${target.endTime} WIB)?`,
+        confirmText: 'Hapus',
+        onConfirm: () => {
+          schedules = schedules.filter((d) => String(d.id) !== String(scheduleId));
+          showToast('Jadwal dokter dihapus.', 'success');
+          saveSchedules({ syncCloud: true });
+        }
+      });
+    }
+
+    function handlePhotoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih berkas gambar yang valid (JPG, PNG, WebP).', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawDataUrl = String(e.target?.result || '');
+        if (!rawDataUrl) return;
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 360;
+            let w = img.width || maxDim;
+            let h = img.height || maxDim;
+            if (w > h && w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else if (h >= w && h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL('image/jpeg', 0.78);
+              document.getElementById('doctor-photo-data').value = compressed;
+              document.getElementById('doctor-photo-url').value = '';
+              refreshPhotoPreview();
+              return;
+            }
+          } catch (canvasErr) {
+            // Fallback ke data URL asli bila canvas gagal
+          }
+          document.getElementById('doctor-photo-data').value = rawDataUrl;
+          document.getElementById('doctor-photo-url').value = '';
+          refreshPhotoPreview();
+        };
+        img.onerror = () => {
+          document.getElementById('doctor-photo-data').value = rawDataUrl;
+          document.getElementById('doctor-photo-url').value = '';
+          refreshPhotoPreview();
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomPhoto() {
+      const fileInput = document.getElementById('doctor-photo-file');
+      const urlInput = document.getElementById('doctor-photo-url');
+      const dataInput = document.getElementById('doctor-photo-data');
+      if (fileInput) fileInput.value = '';
+      if (urlInput) urlInput.value = '';
+      if (dataInput) dataInput.value = '';
+      refreshPhotoPreview();
+    }
+
+    function exportSchedulesJSON() {
+      try {
+        const exportObj = {
+          exportedAt: new Date().toISOString(),
+          updatedAtMs: localRevisionMs || Date.now(),
+          hospital: 'RSGM Universitas Brawijaya',
+          schedules,
+          tickerMessages
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `jadwal-dokter-rsgm-ub-${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Berkas JSON jadwal berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast('Gagal mengekspor JSON.', 'error');
+      }
+    }
+
+    function sanitizeImportedSchedules(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .filter((item) => item && typeof item === 'object')
+        .map((item, idx) => {
+          const rawPhoto = String(item.photoUrl || item.photo || item.avatar || '').trim();
+          const normalizedPhoto = rawPhoto.startsWith('data:image/')
+            ? rawPhoto
+            : normalizePhotoSourceUrl(rawPhoto);
+
+          return {
+            id: String(item.id || `sch-imp-${Date.now()}-${idx}`),
+            doctorName: String(item.doctorName || item.name || item.dokter || 'Dokter RSGM UB').trim() || 'Dokter RSGM UB',
+            poliklinik: String(item.poliklinik || item.specialty || item.spesialisasi || SPECIALTY_OPTIONS[0]).trim(),
+            day: DAYS_ORDER.includes(item.day || item.hari) ? item.day || item.hari : 'Senin',
+            startTime: String(item.startTime || item.start || item.jamMulai || '08:00').trim(),
+            endTime: String(item.endTime || item.end || item.jamSelesai || '12:00').trim(),
+            room: normalizeRoomOption(item.room || item.ruang || ROOM_OPTIONS[0]),
+            status: ['Terjadwal', 'Sedang Pelayanan', 'Selesai', 'Tunda / Izin'].includes(item.status)
+              ? item.status
+              : 'Terjadwal',
+            photoUrl: normalizedPhoto,
+            notes: String(item.notes || item.catatan || '').trim()
+          };
+        });
+    }
+
+    function importSchedulesJSON(event) {
+      const inputEl = event?.target || document.getElementById('import-json-input');
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target?.result || '').trim();
+          const parsed = JSON.parse(text);
+
+          const rawScheduleArray = Array.isArray(parsed)
+            ? parsed
+            : parsed && Array.isArray(parsed.schedules)
+            ? parsed.schedules
+            : parsed && Array.isArray(parsed.data)
+            ? parsed.data
+            : null;
+
+          if (!rawScheduleArray) {
+            showToast('Format JSON tidak dikenali (harus berupa array jadwal atau objek berproperti schedules).', 'error');
+            if (inputEl) inputEl.value = '';
+            return;
+          }
+
+          const importedList = hydratePhotosFromCache(sanitizeImportedSchedules(rawScheduleArray));
+          const importedTicker =
+            parsed && !Array.isArray(parsed) && Array.isArray(parsed.tickerMessages) && parsed.tickerMessages.length > 0
+              ? parsed.tickerMessages.map((m) => String(m).trim()).filter(Boolean)
+              : null;
+
+          openConfirmModal({
+            title: 'Impor Jadwal dari JSON',
+            message: `Timpa data jadwal saat ini (${schedules.length} data) dengan ${importedList.length} data dari berkas "${file.name}" dan sinkronkan ke cloud?`,
+            confirmText: 'Impor & Sinkronkan',
+            onConfirm: async () => {
+              schedules = importedList;
+              if (importedTicker && importedTicker.length > 0) {
+                tickerMessages = importedTicker;
+                try {
+                  localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+                } catch (storageErr) {
+                  // Abaikan error penyimpanan
+                }
+                const tickerTextarea = document.getElementById('admin-ticker-input');
+                if (tickerTextarea) {
+                  tickerTextarea.value = tickerMessages.join('\n');
+                }
+                renderTicker();
+              }
+
+              currentAdminPage = 1;
+              lastLocalSaveTimestamp = Date.now();
+              localRevisionMs = Date.now();
+              saveSchedules({ syncCloud: false });
+              showToast(`Berhasil mengimpor ${schedules.length} jadwal dokter.`, 'success');
+              await pushSchedulesToCloud(true);
+            }
+          });
+        } catch (err) {
+          showToast(`Gagal membaca berkas JSON: ${err?.message || 'format tidak valid'}`, 'error');
+        } finally {
+          if (inputEl) inputEl.value = '';
+        }
+      };
+
+      reader.onerror = () => {
+        showToast('Gagal memuat berkas dari perangkat.', 'error');
+        if (inputEl) inputEl.value = '';
+      };
+
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultData() {
+      openConfirmModal({
+        title: 'Reset Data Contoh',
+        message: 'Kembalikan daftar jadwal dan pengumuman ticker ke data contoh bawaan?',
+        confirmText: 'Reset Data',
+        onConfirm: async () => {
+          schedules = [...DEFAULT_SCHEDULES];
+          tickerMessages = [...DEFAULT_TICKER_MESSAGES];
+          try {
+            localStorage.setItem(TICKER_STORAGE_KEY, JSON.stringify(tickerMessages));
+          } catch (e) {
+            // Abaikan error penyimpanan
+          }
+          const tickerTextarea = document.getElementById('admin-ticker-input');
+          if (tickerTextarea) tickerTextarea.value = tickerMessages.join('\n');
+          renderTicker();
+          currentAdminPage = 1;
+          saveSchedules({ syncCloud: true });
+          showToast('Data dikembalikan ke contoh bawaan.', 'info');
+        }
+      });
+    }
+
     function loadCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
@@ -2093,6 +2477,12 @@
       loadSchedules();
       loadTickerMessages();
       loadCloudConfig();
+
+      const importInput = document.getElementById('import-json-input');
+      if (importInput) {
+        importInput.addEventListener('change', importSchedulesJSON);
+      }
+
       lastSyncedSignature = computeDataSignature(schedules, tickerMessages);
       updateClock();
       setInterval(updateClock, 1000);
